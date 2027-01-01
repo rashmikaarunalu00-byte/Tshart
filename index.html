@@ -46,6 +46,7 @@ body{overflow-x:hidden}
 @keyframes fr{from{transform:translateX(40px);opacity:.3}}@keyframes fl{from{transform:translateX(-40px);opacity:.3}}
 #pro{border-radius:19px;height:38px;padding:0 12px}#pro:disabled{opacity:.6}#prostat:empty{display:none}
 #ctrls{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:8px;flex:none}#tools{margin:0;display:flex;flex-direction:column;gap:8px}#tools[hidden]{display:none}
+#order{max-width:760px;margin:auto;padding:16px}#order[hidden]{display:none}#team{box-sizing:border-box;width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}#order input[type=number]{width:90px}#sheetview canvas{border:1px solid var(--line)}
 #composer{border:1px solid var(--line);border-radius:18px;padding:8px;margin-bottom:6px;background:var(--bg)}
 #composer:focus-within{border-color:var(--acc)}
 #q{box-sizing:border-box;width:100%;background:transparent;color:var(--ink);border:0;outline:0;padding:6px 6px 8px;font:inherit;resize:none;max-height:140px;field-sizing:content;min-height:36px}
@@ -59,11 +60,13 @@ input[type=file]:not([hidden]){border:2px dashed var(--line);padding:12px 6px}
 </style>
 </head>
 <body>
-<nav id="tabs"><button id="t_design" type="button">Design</button><button id="t_ai" type="button" class="off">AI Chat</button><button id="t_tools" type="button" class="off">🛠 Tools</button></nav>
+<nav id="tabs"><button id="t_design" type="button">Design</button><button id="t_ai" type="button" class="off">AI Chat</button><button id="t_tools" type="button" class="off">🛠 Tools</button><button id="t_order" type="button" class="off">📋 Order</button></nav>
 <main id="design">
 <div>
 <div class="card"><h1>Jersey Kit Maker</h1><small>Photo upload karanna, size eka thoranna, pieces wen wenama download karanna.</small></div>
 
+<div class="card"><h2>Project</h2><div class="row"><button id="psave" type="button">💾 Save</button><button id="popen" type="button" class="off">📂 Open</button><input id="pfile" type="file" accept=".json,application/json" hidden></div><small>Page eka wahanna kalin save karanna.</small></div>
+<div class="card"><h2>Oyage pattern</h2><div class="row"><select id="patpiece" aria-label="Piece eka" style="width:auto"></select><button id="patbtn" type="button">Upload</button><button id="patdel" type="button" class="off">Ain</button><input id="patfile" type="file" accept="image/png,image/jpeg,image/svg+xml" hidden></div><p id="patmsg" role="status" style="margin:6px 0"></p><small>Sudu background ekaka piece eke hadaya (PNG, JPG, SVG). Size table eke palala saha diga walata eka adinawa.</small></div>
 <div class="card"><h2>1. Size</h2><div class="row" id="sizes"></div>
 <label>Meshimat (cm) — oyage pattern ekata wenas karanna</label>
 <table id="tbl"></table>
@@ -106,6 +109,11 @@ input[type=file]:not([hidden]){border:2px dashed var(--line);padding:12px 6px}
 <div id="grid"></div>
 </div>
 </main>
+<section id="order" hidden>
+<div class="card"><h2>Team list</h2><textarea id="team" rows="7" aria-label="Team list" placeholder="NIMAL, 10, L&#10;KAMAL, 7, M"></textarea><small>Peliyakata player kenek: nama, number, size</small><div class="row" style="margin-top:8px"><button id="teamzip" type="button">Team ZIP download</button></div><p id="teammsg" role="status"></p></div>
+<div class="card"><h2>Roll layout</h2><div class="row"><label for="rollw">Roll palala (cm)</label><input id="rollw" type="number" value="60" min="20" max="200"><label for="gap">Ida (cm)</label><input id="gap" type="number" value="1" min="0" step="0.5"><label for="pagel">Sheet diga max (cm)</label><input id="pagel" type="number" value="100" min="50" max="150"></div><div class="row" style="margin-top:8px"><input id="rot" type="checkbox"><label for="rot" style="margin:0">Ida ithuru karanna pieces karakawanna (redi pata gena balanna)</label></div><div class="row" style="margin-top:8px"><label for="sets">Sets gana (team list nathnam)</label><input id="sets" type="number" value="1" min="1" max="100"></div><div class="row" style="margin-top:8px"><button id="laybtn" type="button" class="off">Ganan balanna</button><button id="layzip" type="button">Layout download</button></div><p id="laymsg" role="status"></p><div id="sheetview" class="row" style="align-items:flex-start"></div></div>
+<div class="card"><h2>Mila ganan</h2><label for="cust">Customer</label><input id="cust" type="text"><div class="row"><label for="pmeter">Print meter 1 (Rs)</label><input id="pmeter" type="number" min="0"><label for="psew">Set 1 mahana + redi (Rs)</label><input id="psew" type="number" min="0"><label for="pother">Anith (Rs)</label><input id="pother" type="number" min="0"><label for="profit">Labaya %</label><input id="profit" type="number" min="0"></div><div class="row" style="margin-top:8px"><button id="qbtn" type="button" class="off">Ganan hadanna</button><button id="qsave" type="button">Quotation download</button></div><pre id="quote" style="white-space:pre-wrap"></pre></div>
+</section>
 <section id="ai" hidden><aside class="card" id="quick"><h2>Shortcuts</h2><div><button type="button" class="off" data-cmd="front">Issaraha</button><button type="button" class="off" data-cmd="back">Pitupasa</button><button type="button" class="off" data-cmd="atha">Ath deka</button><button type="button" class="off" data-cmd="wam atha">Wam atha</button><button type="button" class="off" data-cmd="dakunu atha">Dakunu atha</button><button type="button" class="off" data-cmd="short">Short deka</button><button type="button" class="off" data-cmd="wam short">Wam short</button><button type="button" class="off" data-cmd="dakunu short">Dakunu short</button><button type="button" class="off" data-cmd="okkoma">Okkoma 6ma</button></div><small>Button eka obanna, + eken photo eka danna, passe ↑ obanna.</small></aside><div class="card" style="min-width:0">
 <div class="row" style="justify-content:space-between"><h2 style="margin:0">AI Design Helper (GPT / Gemini)</h2></div>
 <div id="keybox" class="card" hidden style="margin-top:8px">
@@ -181,7 +189,7 @@ const PIECES=[
 
 const L=(k,x,y)=>({k,x,y,s:1,r:0});
 const defaults=id=>id==='front'?[L('front',.5,.48)]:id==='back'?[L('back',.5,.68),L('name',.5,.21),L('num',.5,.40)]:id.startsWith('sleeve')?[L('slv',.5,.52)]:[L('sh',.5,.68)];
-const layers={},style={};
+const layers={},style={},custom={};
 const paintOps={};
 function shapePath(c,t,w,h){
  c.beginPath();
@@ -230,18 +238,20 @@ function render(p,ppc){
  if(pat){const i=pat,k=Math.max(cv.width/i.width,cv.height/i.height)*(own.zoom||$('zoom').value)/100;c.drawImage(i,(cv.width-i.width*k)/2,(cv.height-i.height*k)/2,i.width*k,i.height*k)}
  c.save();c.translate(a,a);
  /* trims */
+ if(!custom[id]){
  c.strokeStyle=c.fillStyle=own.trim||$('trim').value;
  if(id==='front'||id==='back'){c.lineWidth=3*ppc;c.beginPath();c.moveTo(.30*w,0);c.quadraticCurveTo(.5*w,(id==='front'?.18:.06)*h,.70*w,0);c.stroke()}
  else if(id.startsWith('sleeve'))c.fillRect(-a,h-3*ppc,w+2*a,3*ppc+a);
  else c.fillRect(-a,-a,w+2*a,4*ppc+a);
+ }
  for(const l of layers[id]||=defaults(id))layer(c,l,w,h,true);
  c.restore();
  if(paintOps[id]?.length){const t=document.createElement('canvas');t.width=cv.width;t.height=cv.height;const x=t.getContext('2d');x.translate(a,a);drawStrokes(x,paintOps[id],w,h);c.drawImage(t,0,0);t.width=0}
  /* cut to shape, keeping the bleed */
  c.globalCompositeOperation='destination-in';
  const mask=document.createElement('canvas');mask.width=cv.width;mask.height=cv.height;
- const x=mask.getContext('2d');x.translate(a,a);x.beginPath();shape(x,w,h);x.fill();
- if(a){x.lineWidth=2*a;x.lineJoin='round';x.stroke()}
+ const x=mask.getContext('2d');x.translate(a,a);
+ if(custom[id])dilate(x,custom[id],0,0,w,h,a);else{x.beginPath();shape(x,w,h);x.fill();if(a){x.lineWidth=2*a;x.lineJoin='round';x.stroke()}}
  c.drawImage(mask,0,0);mask.width=0;
  return cv;
 }
@@ -390,7 +400,7 @@ addEventListener('drop',e=>{
 });
 
 /* AI tab */
-const tab=ai=>{$('ai').hidden=!ai;$('design').hidden=ai;$('t_ai').className=ai?'':'off';$('t_design').className=ai?'off':'';if(!ai)draw()};
+const tab=ai=>{$('order').hidden=true;$('t_order').className='off';$('ai').hidden=!ai;$('design').hidden=ai;$('t_ai').className=ai?'':'off';$('t_design').className=ai?'off':'';if(!ai)draw()};
 $('t_ai').onclick=()=>tab(true);$('t_design').onclick=()=>tab(false);
 /* swipe left: AI chat, swipe right: design */
 let from=null;
@@ -399,7 +409,7 @@ addEventListener('touchcancel',()=>{from=null});
 addEventListener('touchend',e=>{
  if(!from||e.touches.length)return;const t=e.changedTouches[0],dx=t.clientX-from.x,dy=t.clientY-from.y,quick=Date.now()-from.at<700;from=null;
  if(!quick||Math.abs(dx)<70||Math.abs(dx)<2*Math.abs(dy))return;
- const toAi=dx<0;if(toAi!==$('ai').hidden)return;
+ if(!$('order').hidden)return;const toAi=dx<0;if(toAi!==$('ai').hidden)return;
  tab(toAi);const v=$(toAi?'ai':'design');v.classList.remove('from-r','from-l');void v.offsetWidth;v.classList.add(toAi?'from-r':'from-l');
 },{passive:true});
 const turns=[];
@@ -593,18 +603,25 @@ $('undo').onclick=()=>{
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('send').click()}});
 
 /* cutting marks go in a margin outside the piece, never over the design */
-const MARGIN=3.5;
-function withMarks(src,p,ppc){
- const a=Math.min(5,Math.max(0,+$('seam').value||0)),W=m(p[2]),H=m(p[3]),g=MARGIN*ppc,aw=a*ppc,w=W*ppc,h=H*ppc,t=Math.max(2,.12*ppc);
+const MARGIN=3.5,SLIM=.2;
+function withMarks(src,p,ppc,slim){
+ const a=Math.min(5,Math.max(0,+$('seam').value||0)),W=m(p[2]),H=m(p[3]),g=(slim?SLIM:MARGIN)*ppc,aw=a*ppc,w=W*ppc,h=H*ppc,t=Math.max(2,.12*ppc);
  const cv=document.createElement('canvas');cv.width=Math.round(src.width+2*g);cv.height=Math.round(src.height+2*g);
  const c=cv.getContext('2d');
  /* a ring just outside the cut edge, broken into dashes */
+ if(custom[p[0]]){
+  dilate(c,custom[p[0]],g+aw,g+aw,w,h,aw+t);
+  const hole=document.createElement('canvas');hole.width=cv.width;hole.height=cv.height;dilate(hole.getContext('2d'),custom[p[0]],g+aw,g+aw,w,h,aw);
+  c.globalCompositeOperation='destination-out';c.drawImage(hole,0,0);hole.width=0;c.globalCompositeOperation='source-over';
+ }else{
  c.save();c.translate(g+aw,g+aw);c.lineJoin='round';c.beginPath();p[4](c,w,h);c.strokeStyle='#000';c.lineWidth=2*(aw+t);c.stroke();
  c.globalCompositeOperation='destination-out';c.fill();if(aw){c.lineWidth=2*aw;c.stroke()}c.restore();
+ }
  const d=Math.max(4,Math.round(.8*ppc)),tile=document.createElement('canvas');tile.width=tile.height=d*2;
  const x=tile.getContext('2d');x.fillRect(0,0,d,d);x.fillRect(d,d,d,d);
  c.globalCompositeOperation='destination-in';c.fillStyle=c.createPattern(tile,'repeat');c.fillRect(0,0,cv.width,cv.height);
  c.globalCompositeOperation='source-over';c.drawImage(src,g,g);
+ if(slim)return cv;
  c.strokeStyle=c.fillStyle='#000';c.lineWidth=t;c.font=`bold ${.9*ppc}px Arial,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
  const line=(x1,y1,x2,y2,dash)=>{c.setLineDash(dash?[.6*ppc,.4*ppc]:[]);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()};
  const label=(text,x,y,r)=>{c.save();c.translate(x,y);c.rotate(r);c.setLineDash([]);c.strokeStyle='#fff';c.lineWidth=.25*ppc;c.strokeText(text,0,0);c.fillText(text,0,0);c.restore()};
@@ -628,17 +645,20 @@ async function png(p){
  if($('marks').checked){const out=withMarks(cv,p,ppc);cv.width=0;cv=out}
  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));cv.width=0;
  if(!blob)throw new Error('image');
+  return{name:`${size}-${p[0]}-${dpi}dpi.png`,dpi,data:await withDpi(blob,ppc)};
+}
+async function withDpi(blob,ppc){
  const u=new Uint8Array(await blob.arrayBuffer());
  const ch=new Uint8Array(21),v=new DataView(ch.buffer),ppm=Math.round(ppc*100);
  v.setUint32(0,9);ch.set([112,72,89,115],4);v.setUint32(8,ppm);v.setUint32(12,ppm);ch[16]=1;v.setUint32(17,crc(ch.subarray(4,17)));
- return{name:`${size}-${p[0]}-${dpi}dpi.png`,dpi,data:new Blob([u.subarray(0,33),ch,u.subarray(33)],{type:'image/png'})};
+ return new Blob([u.subarray(0,33),ch,u.subarray(33)],{type:'image/png'});
 }
 async function zip(files){
  const parts=[],dir=[];let off=0;
  for(const f of files){
   const u=new Uint8Array(await f.data.arrayBuffer()),n=new TextEncoder().encode(f.name),c=crc(u);
-  const l=new DataView(new ArrayBuffer(30));l.setUint32(0,0x04034b50,true);l.setUint16(4,20,true);l.setUint16(12,33,true);l.setUint32(14,c,true);l.setUint32(18,u.length,true);l.setUint32(22,u.length,true);l.setUint16(26,n.length,true);
-  const d=new DataView(new ArrayBuffer(46));d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(14,33,true);d.setUint32(16,c,true);d.setUint32(20,u.length,true);d.setUint32(24,u.length,true);d.setUint16(28,n.length,true);d.setUint32(42,off,true);
+  const l=new DataView(new ArrayBuffer(30));l.setUint32(0,0x04034b50,true);l.setUint16(4,20,true);l.setUint16(6,0x800,true);l.setUint16(12,33,true);l.setUint32(14,c,true);l.setUint32(18,u.length,true);l.setUint32(22,u.length,true);l.setUint16(26,n.length,true);
+  const d=new DataView(new ArrayBuffer(46));d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(8,0x800,true);d.setUint16(14,33,true);d.setUint32(16,c,true);d.setUint32(20,u.length,true);d.setUint32(24,u.length,true);d.setUint16(28,n.length,true);d.setUint32(42,off,true);
   parts.push(l,n,f.data);dir.push(d,n);off+=30+n.length+u.length;
  }
  const len=dir.reduce((s,x)=>s+x.byteLength,0),e=new DataView(new ArrayBuffer(22));
@@ -669,6 +689,160 @@ $('all').onclick=()=>job(async()=>{const fs=[];for(const p of PIECES)fs.push(awa
 });
 $('clear').onclick=()=>{for(const k of['pat','front','back','slv','sh']){delete imgs[k];$('f_'+k).value=''}for(const id in layers)layers[id]=layers[id].filter(l=>l.k!=='img');for(const id in style)delete style[id].pat;draw()};
 let t;document.addEventListener('input',e=>{if(e.target.type==='file'||cur)return;clearTimeout(t);t=setTimeout(draw,150)});
+/* ===== project, team list, own patterns, roll layout, price ===== */
+const say=(id,t)=>{$(id).textContent=t};
+function dilate(c,mask,x,y,w,h,r){c.drawImage(mask,x,y,w,h);if(r>0)for(const k of[1,.5])for(let i=0;i<32;i++){const t=i*Math.PI/16;c.drawImage(mask,x+Math.cos(t)*r*k,y+Math.sin(t)*r*k,w,h)}}
+const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+const fileImg=async f=>{const u=URL.createObjectURL(f);try{return await loadImg(u)}finally{URL.revokeObjectURL(u)}};
+
+/* own pattern: everything the outside cannot flood into is the piece */
+function toMask(img){
+ const k=Math.min(1,1500/Math.max(img.width,img.height)),W=Math.round(img.width*k)+2,H=Math.round(img.height*k)+2;
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(img,1,1,W-2,H-2);
+ const u=x.getImageData(0,0,W,H).data,out=new Uint8Array(W*H),todo=[0];out[0]=1;
+ const add=i=>{if(!out[i]&&(u[i*4+3]<20||u[i*4]+u[i*4+1]+u[i*4+2]>600)){out[i]=1;todo.push(i)}};
+ while(todo.length){const i=todo.pop(),cx=i%W;if(cx)add(i-1);if(cx<W-1)add(i+1);if(i>=W)add(i-W);if(i<W*(H-1))add(i+W)}
+ let l=W,t=H,r=0,b=0,n=0;const d=x.createImageData(W,H);
+ for(let i=0;i<W*H;i++)if(!out[i]){d.data[i*4+3]=255;n++;const cx=i%W,cy=i/W|0;l=Math.min(l,cx);r=Math.max(r,cx);t=Math.min(t,cy);b=Math.max(b,cy)}
+ if(!n||n<(r-l+1)*(b-t+1)*.25)return null;
+ x.putImageData(d,0,0);const m2=document.createElement('canvas');m2.width=r-l+1;m2.height=b-t+1;m2.getContext('2d').drawImage(c,-l,-t);return m2;
+}
+$('patpiece').replaceChildren(...PIECES.map(p=>new Option(p[1],p[0])));
+const patList=()=>say('patmsg',Object.keys(custom).length?'Oyage pattern: '+PIECES.filter(p=>custom[p[0]]).map(p=>p[1]).join(', '):'Dan sample hada use wenawa.');
+$('patbtn').onclick=()=>$('patfile').click();
+$('patfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const k=toMask(await fileImg(f));if(!k)return say('patmsg','Hadaya hoyaganna bari una. Sampurnayenma wahuna iri hadayak hari pata purawapu hadayak hari, sudu background ekaka, danna.');custom[$('patpiece').value]=k;patList();draw()}
+ catch(x){say('patmsg','E file eka open karanna bari una. PNG, JPG hari SVG danna.')}};
+$('patdel').onclick=()=>{delete custom[$('patpiece').value];patList();draw()};
+patList();
+
+/* project file */
+const FORM=()=>[...document.querySelectorAll('[id^="m_"],#seam,#base,#grad,#base2,#trim,#zoom,#pname,#pnum,#tcol,#team,#rollw,#gap,#pagel,#rot,#sets,#pmeter,#psew,#pother,#profit,#cust,#marks,#dropmode')];
+function pack(){
+ const ids=new Map(),store=[];
+ const ref=img=>{if(!img)return null;if(!ids.has(img)){let src=img.src;if(!src||!src.startsWith('data:')){const c=document.createElement('canvas');c.width=img.width;c.height=img.height;c.getContext('2d').drawImage(img,0,0);src=c.toDataURL('image/png')}ids.set(img,store.length);store.push(src)}return ids.get(img)};
+ const map=(o,f)=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,f(v)]));
+ return{app:'jersey-kit',v:1,size,form:Object.fromEntries(FORM().map(e=>[e.id,e.type==='checkbox'?e.checked:e.value])),
+  imgs:map(imgs,ref),style:map(style,o=>o.pat?{...o,pat:ref(o.pat)}:{...o}),layers:map(layers,a=>a.map(l=>l.img?{...l,img:ref(l.img)}:{...l})),paint:paintOps,custom:map(custom,ref),store};
+}
+async function unpack(d){
+ if(d?.app!=='jersey-kit'||!Array.isArray(d.store))throw new Error('bad');
+ const all=await Promise.all(d.store.map(s=>{if(typeof s!=='string'||!s.startsWith('data:image/'))throw new Error('bad');return loadImg(s)}));
+ const pick=i=>i==null?i:all[i],fill=(t,o,f)=>{for(const k in t)delete t[k];for(const k in o||{})t[k]=f(o[k])};
+ for(const e of FORM()){const v=d.form?.[e.id];if(v===undefined)continue;if(e.type==='checkbox')e.checked=!!v;else e.value=v}
+ fill(imgs,d.imgs,pick);fill(style,d.style,o=>o.pat!=null?{...o,pat:pick(o.pat)}:{...o});fill(layers,d.layers,a=>a.map(l=>l.img!=null?{...l,img:pick(l.img)}:{...l}));
+ fill(paintOps,d.paint,a=>a);fill(custom,d.custom,pick);
+ if(SIZES.includes(d.size))size=d.size;patList();draw();
+}
+$('psave').onclick=()=>job(async()=>{await save(`jersey-project-${new Date().toISOString().slice(0,10)}.json`,new Blob([JSON.stringify(pack())],{type:'application/json'}));return'Project eka save kala.'});
+$('popen').onclick=()=>$('pfile').click();
+$('pfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{await unpack(JSON.parse(await f.text()));say('msg','Project eka open kala.')}catch(x){say('msg','Meka hariyana project file ekak nemei.')}};
+
+/* team list */
+function players(){
+ const bad=[],list=[];
+ $('team').value.split('\n').forEach((line,i)=>{if(!line.trim())return;const[name='',num='',sz='']=line.split(/[,\t]/).map(x=>x.trim());const z=(sz||size).toUpperCase().replace('XXL','2XL');if(!SIZES.includes(z))bad.push(i+1);else list.push({name:name.slice(0,16),num:num.slice(0,3),size:z})});
+ return{list,bad};
+}
+$('teamzip').onclick=()=>{const{list,bad}=players();
+ if(bad.length)return say('teammsg','Size eka waradi peli: '+bad.join(', ')+'. S, M, L, XL, 2XL witharai.');
+ if(!list.length)return say('teammsg','Player list eka mulinma danna.');
+ if(list.length>30)return say('teammsg','Ekaparata players 30k witharak danna. List eka kotas karanna.');
+ job(async()=>{
+  const keepSize=size,keepName=$('pname').value,keepNum=$('pnum').value,files=[],cache=new Map();
+  try{
+   for(const[i,pl]of list.entries()){
+    size=pl.size;$('pname').value=pl.name;$('pnum').value=pl.num;
+    const dir=`${String(i+1).padStart(2,'0')}-${pl.name.replace(/[^\p{L}\p{M}\p{N}]+/gu,'_')||'player'}-${pl.num.replace(/\W/g,'')}-${pl.size}/`;
+    for(const p of PIECES){
+     say('teammsg',`${i+1}/${list.length} hadanawa: ${p[1]}`);
+     const own=(layers[p[0]]||defaults(p[0])).some(l=>l.k==='name'||l.k==='num'),key=own?null:size+p[0];
+     const f=(key&&cache.get(key))||await png(p);if(key)cache.set(key,f);
+     files.push({name:dir+p[0]+'.png',data:f.data});
+    }
+   }
+   await save('team-kit.zip',await zip(files));say('teammsg',`Players ${list.length}, files ${files.length}. team-kit.zip hari.`);return'Team ZIP eka hari.';
+  }catch(x){say('teammsg','Download une na. DPI adu karala, nathnam list eka podi karala try karanna.');throw x}
+  finally{size=keepSize;$('pname').value=keepName;$('pnum').value=keepNum;draw()}
+ });
+};
+
+/* roll layout: rows of pieces, tallest first, cut into sheets */
+function items(){
+ const{list}=players(),who=list.length?list:Array.from({length:Math.min(100,Math.max(1,+$('sets').value|0))},()=>({name:$('pname').value,num:$('pnum').value,size}));
+ const a=Math.min(5,Math.max(0,+$('seam').value||0)),extra=2*a+($('marks').checked?2*SLIM:0),keep=size,out=[];
+ for(const pl of who){size=pl.size;for(const p of PIECES)out.push({p,pl,w:m(p[2])+extra,h:m(p[3])+extra})}
+ size=keep;return{out,sets:who.length};
+}
+/* with turning allowed, keep whichever layout uses less roll */
+function plan(){
+ const straight=planWith(false);if(!$('rot').checked)return straight;
+ const turned=planWith(true);return straight.error||(!turned.error&&turned.meters<straight.meters)?turned:straight;
+}
+function planWith(rot){
+ const roll=+$('rollw').value,gap=Math.max(0,+$('gap').value||0),max=Math.min(150,Math.max(50,+$('pagel').value||100));
+ if(!(roll>=20&&roll<=200))return{error:'Roll palala 20cm - 200cm athara danna.'};
+ const{out,sets}=items();
+ for(const it of out){
+  const turn=rot&&it.h<=roll&&(it.w>roll||it.h<it.w);it.r=turn;it.bw=turn?it.h:it.w;it.bh=turn?it.w:it.h;
+  if(it.bw>roll)return{error:`${it.p[1]} (${it.bw.toFixed(1)}cm) roll ekata wada palalai. "Karakawanna" tick karanna, nathnam loku roll ekak danna.`};
+ }
+ out.sort((a,b)=>b.bh-a.bh||b.bw-a.bw);
+ const rows=[];for(const it of out){let row=rows.find(r=>r.used+gap+it.bw<=roll&&it.bh<=r.h);if(!row){row={h:it.bh,used:-gap,list:[]};rows.push(row)}it.x=row.used+gap;row.used+=gap+it.bw;row.list.push(it)}
+ const sheets=[];for(const row of rows){let s=sheets[sheets.length-1];if(!s||s.h+gap+row.h>max){s={h:-gap,list:[]};sheets.push(s)}for(const it of row.list){it.y=s.h+gap;s.list.push(it)}s.h+=gap+row.h}
+ const meters=(sheets.reduce((t,s)=>t+s.h,0)+gap*(sheets.length-1))/100;
+ return{roll,sheets,meters,sets};
+}
+let layout=null;
+function showPlan(){
+ const pl=plan();layout=null;$('sheetview').replaceChildren();if(pl.error){say('laymsg',pl.error);return null}
+ layout=pl;say('laymsg',`Sets ${pl.sets} | pieces ${pl.sets*6} | sheets ${pl.sheets.length} | roll diga ≈ ${pl.meters.toFixed(2)} m`);
+ for(const s of pl.sheets.slice(0,8)){const c=document.createElement('canvas'),k=150/pl.roll;c.width=150;c.height=Math.ceil(s.h*k);const x=c.getContext('2d');x.font='9px sans-serif';
+  for(const it of s.list){x.fillStyle=$('base').value;x.fillRect(it.x*k,it.y*k,it.bw*k,it.bh*k);x.fillStyle='#fff';x.fillText(it.p[1],it.x*k+2,it.y*k+10,it.bw*k-3)}
+  $('sheetview').append(c)}
+ return pl;
+}
+$('laybtn').onclick=()=>{showPlan();price()};
+$('layzip').onclick=()=>{const pl=showPlan();if(!pl)return;
+ if(pl.sheets.length>20)return say('laymsg','Sheets 20kata wadi. Sets gana adu karala kotas widihata hadanna.');
+ job(async()=>{
+  const keep=size,keepName=$('pname').value,keepNum=$('pnum').value,files=[],cache=new Map();let low=999;
+  try{
+   for(const[n,s]of pl.sheets.entries()){
+    say('laymsg',`Sheet ${n+1}/${pl.sheets.length} hadanawa...`);
+    let dpi=+$('ppi').value,ppc=dpi/2.54;const MAX=/iPhone|iPad|iPod|Android/.test(navigator.userAgent)?16000000:80000000,px=pl.roll*s.h*ppc*ppc;
+    if(px>MAX){ppc*=Math.sqrt(MAX/px)*.998;dpi=Math.floor(ppc*2.54)}low=Math.min(low,dpi);
+    const cv=document.createElement('canvas');cv.width=Math.round(pl.roll*ppc);cv.height=Math.round(s.h*ppc);const c=cv.getContext('2d');
+    for(const it of s.list){
+     size=it.pl.size;$('pname').value=it.pl.name;$('pnum').value=it.pl.num;
+     const named=(layers[it.p[0]]||defaults(it.p[0])).some(l=>l.k==='name'||l.k==='num'),key=[size,it.p[0],dpi,named?it.pl.name+'|'+it.pl.num:''].join();
+     let blob=cache.get(key);
+     if(!blob){let one=render(it.p,ppc);if($('marks').checked){const o=withMarks(one,it.p,ppc,true);one.width=0;one=o}blob=await new Promise(r=>one.toBlob(r,'image/png'));one.width=0;cache.set(key,blob)}
+     const pic=await fileImg(blob);c.save();c.translate(it.x*ppc,it.y*ppc);if(it.r){c.translate(it.bw*ppc,0);c.rotate(Math.PI/2)}c.drawImage(pic,0,0);c.restore();
+    }
+    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));cv.width=0;if(!blob)throw new Error('image');
+    files.push({name:`sheet-${n+1}-${pl.roll}x${Math.ceil(s.h)}cm-${dpi}dpi.png`,data:await withDpi(blob,ppc)});
+   }
+   await save('roll-layout.zip',await zip(files));say('laymsg',`roll-layout.zip hari. Sheets ${files.length}, ≈ ${pl.meters.toFixed(2)} m, adu ma DPI ${low}.`);return'Layout eka hari.';
+  }catch(x){say('laymsg','Download une na. DPI adu karala try karanna.');throw x}
+  finally{size=keep;$('pname').value=keepName;$('pnum').value=keepNum;draw()}
+ });
+};
+
+/* price */
+function price(){
+ const n=id=>Math.max(0,+$(id).value||0),pl=layout||plan();if(pl.error){say('quote',pl.error);return''}
+ if(!n('pmeter')&&!n('psew')&&!n('pother')){say('quote','Mila ganan dammama methana quotation eka penawa.');return''}
+ const print=pl.meters*n('pmeter'),sew=pl.sets*n('psew'),cost=print+sew+n('pother'),total=cost*(1+n('profit')/100),rs=v=>'Rs. '+v.toLocaleString('en-LK',{maximumFractionDigits:2,minimumFractionDigits:2});
+ const text=[`QUOTATION — ${$('cust').value.trim()||'Customer'}`,`Dawasa: ${new Date().toLocaleDateString('en-CA')}`,'',`Jersey + short sets: ${pl.sets}`,`Eka set ekak: ${rs(total/pl.sets)}`,`Mulu gana: ${rs(total)}`].join('\n');
+ say('quote',text+`\n\n(Oyata witharak: print ${pl.meters.toFixed(2)} m = ${rs(print)}, mahana ${rs(sew)}, anith ${rs(n('pother'))}, wiyadama ${rs(cost)}, labaya ${rs(total-cost)})`);
+ return text;
+}
+for(const id of['pmeter','psew','pother','profit','cust'])$(id).addEventListener('input',()=>{if(layout)price()});
+$('qbtn').onclick=()=>{showPlan();price()};
+$('qsave').onclick=()=>{showPlan();const t=price();if(t)job(async()=>{await save('quotation.txt',new Blob(['\ufeff'+t],{type:'text/plain'}));return'Quotation eka save kala.'})};
+$('t_order').onclick=()=>{tab(false);$('design').hidden=true;$('order').hidden=false;$('t_design').className='off';$('t_order').className=''};
+
 draw();
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

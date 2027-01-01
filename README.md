@@ -14,3 +14,4 @@ Open `index.html` in Chrome, Edge or Brave.
 ## Notes
 - Your API key is saved only in your browser. Never commit it to this repository.
 - Piece shapes and measurements are samples. Make a paper test print before production.
+- Project save / open, team list ZIP, your own pattern shapes, roll layout and price quotation
