@@ -57,6 +57,17 @@ button.ic[hidden]{display:none}
 #thumbs:not(:empty){margin-bottom:6px}
 input[type=file]:not([hidden]){border:2px dashed var(--line);padding:12px 6px}
 .over,input[type=file].over{outline:3px dashed var(--acc);outline-offset:-3px}
+#props{display:flex;flex-direction:column;gap:8px}#tools[hidden]~#props .toolonly{display:none}
+/* wide screens: tools left, piece settings right, nothing to scroll for */
+@media (min-width:900px){
+#ed{display:grid;grid-template-columns:minmax(270px,320px) minmax(0,1fr) minmax(270px,320px);grid-template-rows:auto minmax(0,1fr);column-gap:10px}
+#ed>.row:first-child{grid-column:1/-1}#ed>small{display:none}#ctrls{display:contents}
+#stage{grid-column:2;grid-row:2}
+#tools,#props{grid-row:2;align-self:start;max-height:100%;overflow:auto;box-sizing:border-box}
+#tools{grid-column:1;padding:8px}#props{grid-column:3}
+#ed #ctrls button{min-height:30px;min-width:34px;padding:3px 8px;font-size:12.5px}
+#ed #ctrls .row{gap:5px}#ed #ctrls input[type=color]{height:28px;width:40px;padding:2px}#ed #ctrls input[type=range]{width:110px;margin:0}#ed #tools{gap:7px}
+}
 </style>
 </head>
 <body>
@@ -145,9 +156,10 @@ Oyata one design eka kiyanna. Udaharanayak: "rathu saha kalu pata cricket jersey
 <div class="row"><label for="tcolr" style="margin:0">Pata</label><input id="tcolr" type="color" value="#ffcc00"><label for="tsize" style="margin:0">Brush size</label><input id="tsize" type="range" min="1" max="60" value="10" style="width:100px"><label for="top" style="margin:0">Opacity</label><input id="top" type="range" min="10" max="100" value="100" style="width:100px"></div>
 <div class="row"><b>Shapes</b><button type="button" class="off" data-shape="rect">▭ Kotuwa</button><button type="button" class="off" data-shape="circle">● Rawuma</button><button type="button" class="off" data-shape="tri">▲ Thrikona</button><button type="button" class="off" data-shape="star">★ Tharuwa</button><button type="button" class="off" data-shape="stripe">▬ Iri</button></div>
 <div class="row"><b>Select kala eka</b><button type="button" class="off" id="dup">⧉ Copy</button><button type="button" class="off" id="flip">⇋ Flip</button><button type="button" class="off" id="up">▲ Udata</button><button type="button" class="off" id="down">▼ Yatata</button><button type="button" class="off" id="nowhite">✂ Background ain</button></div>
-<div class="row"><label for="tfont" style="margin:0">Font</label><select id="tfont" style="width:auto"><option value="Impact,'Arial Black',sans-serif">Impact</option><option value="Arial,sans-serif">Arial</option><option value="Georgia,serif">Georgia</option><option value="'Courier New',monospace">Courier</option><option value="'Brush Script MT',cursive">Brush</option></select><label for="tline" style="margin:0">Akuru border</label><input id="tline" type="color" value="#000000"><button type="button" class="off" id="lineon">Border on/off</button></div>
-<div class="row"><label for="fbr" style="margin:0">Eliya</label><input id="fbr" type="range" min="40" max="180" value="100" style="width:90px"><label for="fct" style="margin:0">Contrast</label><input id="fct" type="range" min="40" max="180" value="100" style="width:90px"><label for="fsat" style="margin:0">Saturation</label><input id="fsat" type="range" min="0" max="200" value="100" style="width:90px"></div>
 </div>
+<div id="props">
+<div class="row toolonly"><label for="tfont" style="margin:0">Font</label><select id="tfont" style="width:auto"><option value="Impact,'Arial Black',sans-serif">Impact</option><option value="Arial,sans-serif">Arial</option><option value="Georgia,serif">Georgia</option><option value="'Courier New',monospace">Courier</option><option value="'Brush Script MT',cursive">Brush</option></select><label for="tline" style="margin:0">Akuru border</label><input id="tline" type="color" value="#000000"><button type="button" class="off" id="lineon">Border on/off</button></div>
+<div class="row toolonly"><label for="fbr" style="margin:0">Eliya</label><input id="fbr" type="range" min="40" max="180" value="100" style="width:90px"><label for="fct" style="margin:0">Contrast</label><input id="fct" type="range" min="40" max="180" value="100" style="width:90px"><label for="fsat" style="margin:0">Saturation</label><input id="fsat" type="range" min="0" max="200" value="100" style="width:90px"></div>
 <div class="row">
 <label for="pbase" style="margin:0">Pata</label><input id="pbase" type="color">
 <select id="pgrad" aria-label="Gradient" style="width:auto"><option value="">Gradient: podu</option><option value="none">Gradient na</option><option value="v">Uda → Pahala</option><option value="h">Wama → Dakuna</option><option value="d">Harahata</option><option value="r">Meda idan (round)</option></select>
@@ -163,6 +175,7 @@ Oyata one design eka kiyanna. Udaharanayak: "rathu saha kalu pata cricket jersey
 <button class="off" id="del" type="button">Ain karanna</button><button class="off" id="reset" type="button">Reset</button>
 </div>
 <div class="row"><button id="addimg" type="button">+ Photo</button><input id="addfile" type="file" accept="image/*" hidden><input id="addtxt" type="text" placeholder="Akuru" style="width:130px"><button id="addt" type="button">+ Text</button></div>
+</div>
 </div>
 </div>
 <script>
