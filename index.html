@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="si-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jersey Kit Maker</title>
+<meta name="claude:search" content="A jersey and shorts print layout maker. Upload designs and logos, set S to 2XL measurements, preview six kit pieces and download each as a PNG. Also known as a sublimation or DTF jersey template tool.">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#171a21;--mut:#5d6472;--line:#d9dde4;--acc:#1f4fd8}
+@media (prefers-color-scheme:dark){:root{--bg:#111318;--card:#1a1d24;--ink:#eef0f4;--mut:#9aa1ae;--line:#2e333d;--acc:#6d8fff}}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,sans-serif}
+main{display:grid;grid-template-columns:340px 1fr;gap:16px;padding:16px;max-width:1300px;margin:auto}
+@media (max-width:760px){main{grid-template-columns:1fr}}
+h1{font-size:20px;margin:0}h2{font-size:14px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px;min-width:0}
+label{display:block;margin:8px 0 2px;color:var(--mut);font-size:12px}
+input,select{box-sizing:border-box;max-width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px}
+input[type=file],input[type=range],input[type=text],select{width:100%}
+button{background:var(--acc);color:#fff;border:0;border-radius:7px;padding:8px 12px;cursor:pointer;font:inherit}
+button.off{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:2px;text-align:center;font-size:12px}td input{width:52px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.pc canvas{max-width:100%;max-height:300px;align-self:center}
+small{color:var(--mut)}
+#ed{position:fixed;inset:0;height:100dvh;background:var(--bg);z-index:9;display:flex;flex-direction:column;padding:8px;box-sizing:border-box;gap:8px}
+#ed[hidden]{display:none}
+#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#ec{touch-action:none;max-width:100%;max-height:100%;user-select:none;-webkit-user-select:none}
+#ed .row{justify-content:center}
+#ed button{min-height:42px;min-width:44px}
+.pc canvas{cursor:pointer}
+#tabs{display:flex;gap:8px;max-width:1300px;margin:auto;padding:16px 16px 0;box-sizing:border-box}
+#ai{max-width:920px;margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:12px;align-items:start}
+#quick{grid-column:2;grid-row:1;position:sticky;top:8px}#ai>.card:last-child{grid-column:1;grid-row:1}
+#quick div{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+@media (max-width:640px){#ai{grid-template-columns:minmax(0,1fr)}#quick{grid-column:1;position:static}#ai>.card:last-child{grid-row:2}#quick div{flex-direction:row;flex-wrap:wrap}}#ai[hidden],main[hidden]{display:none}
+#log{display:flex;flex-direction:column;gap:8px;min-height:200px;max-height:55vh;overflow:auto;margin-bottom:10px}
+.msg{padding:8px 11px;border-radius:10px;border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere;align-self:flex-start;max-width:90%}
+.me{align-self:flex-end;background:var(--acc);color:#fff;border:0}
+.msg button{display:block;margin-top:8px}
+.th{border:1px solid var(--line);border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:4px;align-items:center}.th img{width:84px;height:84px;object-fit:contain}.th button{font-size:12px;padding:4px 8px}.msg img{display:inline-block;width:60px;height:60px;object-fit:cover;border-radius:6px;margin:4px 4px 0 0}
+body{overflow-x:hidden}
+@media (prefers-reduced-motion:no-preference){.from-r{animation:fr .22s ease-out}.from-l{animation:fl .22s ease-out}}
+@keyframes fr{from{transform:translateX(40px);opacity:.3}}@keyframes fl{from{transform:translateX(-40px);opacity:.3}}
+#pro{border-radius:19px;height:38px;padding:0 12px}#pro:disabled{opacity:.6}#prostat:empty{display:none}
+#ctrls{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:8px;flex:none}#tools{margin:0;display:flex;flex-direction:column;gap:8px}#tools[hidden]{display:none}
+#composer{border:1px solid var(--line);border-radius:18px;padding:8px;margin-bottom:6px;background:var(--bg)}
+#composer:focus-within{border-color:var(--acc)}
+#q{box-sizing:border-box;width:100%;background:transparent;color:var(--ink);border:0;outline:0;padding:6px 6px 8px;font:inherit;resize:none;max-height:140px;field-sizing:content;min-height:36px}
+.bar{display:flex;gap:6px;align-items:center}
+button.ic{width:38px;height:38px;border-radius:50%;padding:0;font-size:19px;background:transparent;color:var(--ink);border:1px solid var(--line);flex:none}
+button.ic[hidden]{display:none}
+#send{background:var(--acc);color:#fff;border:0}
+#thumbs:not(:empty){margin-bottom:6px}
+input[type=file]:not([hidden]){border:2px dashed var(--line);padding:12px 6px}
+.over,input[type=file].over{outline:3px dashed var(--acc);outline-offset:-3px}
+</style>
+</head>
+<body>
+<nav id="tabs"><button id="t_design" type="button">Design</button><button id="t_ai" type="button" class="off">AI Chat</button><button id="t_tools" type="button" class="off">🛠 Tools</button></nav>
+<main id="design">
+<div>
+<div class="card"><h1>Jersey Kit Maker</h1><small>Photo upload karanna, size eka thoranna, pieces wen wenama download karanna.</small></div>
+
+<div class="card"><h2>1. Size</h2><div class="row" id="sizes"></div>
+<label>Meshimat (cm) — oyage pattern ekata wenas karanna</label>
+<table id="tbl"></table>
+<label for="seam">Maha awasara / bleed (cm)</label><input id="seam" type="number" value="1" min="0" max="5" step="0.5">
+</div>
+
+<div class="card"><h2>2. Design</h2>
+<label for="base">Redi pata</label><input id="base" type="color" value="#0b0b3b">
+<label for="grad">Gradient</label><select id="grad"><option value="">Na (eka pata)</option><option value="v">Uda → Pahala</option><option value="h">Wama → Dakuna</option><option value="d">Harahata</option><option value="r">Meda idan (round)</option></select>
+<label for="base2">Gradient dewani pata</label><input id="base2" type="color" value="#1f4fd8">
+<label for="trim">Kara / ath wati pata</label><input id="trim" type="color" value="#1f2fbf">
+<label for="f_pat">Background design (photo)</label><input id="f_pat" type="file" accept="image/*">
+<label for="zoom">Background zoom</label><input id="zoom" type="range" min="100" max="300" value="100">
+<label for="f_front">Issaraha logo / photo</label><input id="f_front" type="file" accept="image/*">
+<label for="f_back">Pitupasa logo / photo</label><input id="f_back" type="file" accept="image/*">
+<label for="f_slv">Ath deke logo</label><input id="f_slv" type="file" accept="image/*">
+<label for="f_sh">Shorts logo</label><input id="f_sh" type="file" accept="image/*">
+<button class="off" id="clear" type="button" style="margin-top:10px">Photos okkoma ain karanna</button>
+</div>
+
+<div class="card"><h2>3. Nama saha number</h2>
+<label for="pname">Nama</label><input id="pname" type="text" maxlength="16" placeholder="NAMA">
+<label for="pnum">Number</label><input id="pnum" type="text" maxlength="3" placeholder="10">
+<label for="tcol">Akuru pata</label><input id="tcol" type="color" value="#ffffff">
+</div>
+</div>
+
+<div style="min-width:0">
+<div class="card"><h2>4. Download</h2>
+<button id="undo" type="button" class="off" hidden style="margin-bottom:8px">↶ Kalin design eka ganna</button>
+<div class="row"><label for="ppi" style="margin:0">Quality</label>
+<select id="ppi" style="width:auto"><option value="100">100 DPI</option><option value="150">150 DPI</option><option value="300" selected>300 DPI (high)</option></select>
+<button id="all" type="button">Okkoma ZIP ekak widihata</button></div>
+<div class="row" style="margin-top:8px"><input id="marks" type="checkbox" checked><label for="marks" style="margin:0">Kapana iri (kada iri) saha meshimat download ekata danna</label></div>
+<p id="msg" role="status" style="margin:8px 0 0"></p>
+<small>Pieces wala hadaya sarala ekak. Loku print ekakata kalin, paper test ekak gahala tailor ekka balanna.</small>
+</div>
+<div class="card"><label for="dropmode" style="margin:0">Photo eka piece ekata drop kalama</label>
+<select id="dropmode"><option value="fill">Piece eka puraama auto fit wenawa</option><option value="logo">Logo ekak widihata add wenawa</option></select></div>
+<div id="grid"></div>
+</div>
+</main>
+<section id="ai" hidden><aside class="card" id="quick"><h2>Shortcuts</h2><div><button type="button" class="off" data-cmd="front">Issaraha</button><button type="button" class="off" data-cmd="back">Pitupasa</button><button type="button" class="off" data-cmd="atha">Ath deka</button><button type="button" class="off" data-cmd="wam atha">Wam atha</button><button type="button" class="off" data-cmd="dakunu atha">Dakunu atha</button><button type="button" class="off" data-cmd="short">Short deka</button><button type="button" class="off" data-cmd="wam short">Wam short</button><button type="button" class="off" data-cmd="dakunu short">Dakunu short</button><button type="button" class="off" data-cmd="okkoma">Okkoma 6ma</button></div><small>Button eka obanna, + eken photo eka danna, passe ↑ obanna.</small></aside><div class="card" style="min-width:0">
+<div class="row" style="justify-content:space-between"><h2 style="margin:0">AI Design Helper (GPT / Gemini)</h2></div>
+<div id="keybox" class="card" hidden style="margin-top:8px">
+<label for="prov">AI eka</label><select id="prov"><option value="gemini">Google Gemini</option><option value="openai">OpenAI GPT</option></select>
+<label for="apikey">API key</label><input id="apikey" type="password" autocomplete="off" style="width:100%">
+<div class="row" style="margin-top:8px"><button id="savekey" type="button">Save karanna</button><button id="delkey" type="button" class="off">Key eka makanna</button></div>
+<label for="model">Model</label><select id="model"></select>
+<p id="keymsg" role="status"></p>
+<small>Key eka me computer eke browser eke save wenawa. Public computer ekaka danna epa. Me file eka yawaddi key eka file eka athule yanne na.</small>
+</div>
+<div id="log" aria-live="polite"><div class="msg">Photo ekak + kara "back", "front", "atha" hari "short" kiyala yawuwoth kelinma e piece ekata watenawa.
+
+Oyata one design eka kiyanna. Udaharanayak: "rathu saha kalu pata cricket jersey ekak, team nama LIONS". Mata colors, nama, number saha sarala background pattern hadanna puluwan.</div></div>
+<p id="prostat" role="status" style="margin:0 0 6px"></p>
+<div id="composer">
+<div id="thumbs" class="row"></div>
+<textarea id="q" rows="1" placeholder="Methana type karanna..." aria-label="AI ekata message eka"></textarea>
+<div class="bar"><button id="pick" type="button" class="ic" aria-label="Photo add karanna" title="Photo add karanna">+</button><button id="keybtn" type="button" class="ic" aria-label="API Key" title="API Key">🔑</button><input id="chatfile" type="file" accept="image/*" multiple hidden><button id="pro" type="button">✨ Pro Design</button><input id="profile" type="file" accept="image/*" hidden><span style="flex:1"></span><button id="stop" type="button" class="ic" aria-label="Nawaththanna" title="Nawaththanna" hidden>■</button><button id="send" type="button" class="ic" aria-label="Yawanna" title="Yawanna">↑</button></div>
+</div>
+<small>Message walata oyage API account eken gana kapenna puluwan.</small>
+</div></section>
+<div id="ed" hidden>
+<div class="row" style="justify-content:space-between"><b id="etitle"></b><select id="epiece" aria-label="Piece eka" style="width:auto"></select><button id="toolbtn" type="button" class="off">🛠 Tools</button><button id="done" type="button">Hari / Close</button></div>
+<small>Angilla eken adinna. Angili dekakin loku/podi karanna, karakawanna.</small>
+<div id="stage"><canvas id="ec"></canvas></div>
+<div id="ctrls">
+<div id="tools" class="card" hidden>
+<div class="row"><button type="button" data-tool="move">✥ Move</button><button type="button" data-tool="brush">🖌 Brush</button><button type="button" data-tool="eraser">⌫ Eraser</button><button type="button" data-tool="pick">💧 Pata ganna</button><button type="button" class="off" id="undoE">↶ Undo</button><button type="button" class="off" id="redoE">↷ Redo</button></div>
+<div class="row"><label for="tcolr" style="margin:0">Pata</label><input id="tcolr" type="color" value="#ffcc00"><label for="tsize" style="margin:0">Brush size</label><input id="tsize" type="range" min="1" max="60" value="10" style="width:100px"><label for="top" style="margin:0">Opacity</label><input id="top" type="range" min="10" max="100" value="100" style="width:100px"></div>
+<div class="row"><b>Shapes</b><button type="button" class="off" data-shape="rect">▭ Kotuwa</button><button type="button" class="off" data-shape="circle">● Rawuma</button><button type="button" class="off" data-shape="tri">▲ Thrikona</button><button type="button" class="off" data-shape="star">★ Tharuwa</button><button type="button" class="off" data-shape="stripe">▬ Iri</button></div>
+<div class="row"><b>Select kala eka</b><button type="button" class="off" id="dup">⧉ Copy</button><button type="button" class="off" id="flip">⇋ Flip</button><button type="button" class="off" id="up">▲ Udata</button><button type="button" class="off" id="down">▼ Yatata</button><button type="button" class="off" id="nowhite">✂ Background ain</button></div>
+<div class="row"><label for="tfont" style="margin:0">Font</label><select id="tfont" style="width:auto"><option value="Impact,'Arial Black',sans-serif">Impact</option><option value="Arial,sans-serif">Arial</option><option value="Georgia,serif">Georgia</option><option value="'Courier New',monospace">Courier</option><option value="'Brush Script MT',cursive">Brush</option></select><label for="tline" style="margin:0">Akuru border</label><input id="tline" type="color" value="#000000"><button type="button" class="off" id="lineon">Border on/off</button></div>
+<div class="row"><label for="fbr" style="margin:0">Eliya</label><input id="fbr" type="range" min="40" max="180" value="100" style="width:90px"><label for="fct" style="margin:0">Contrast</label><input id="fct" type="range" min="40" max="180" value="100" style="width:90px"><label for="fsat" style="margin:0">Saturation</label><input id="fsat" type="range" min="0" max="200" value="100" style="width:90px"></div>
+</div>
+<div class="row">
+<label for="pbase" style="margin:0">Pata</label><input id="pbase" type="color">
+<select id="pgrad" aria-label="Gradient" style="width:auto"><option value="">Gradient: podu</option><option value="none">Gradient na</option><option value="v">Uda → Pahala</option><option value="h">Wama → Dakuna</option><option value="d">Harahata</option><option value="r">Meda idan (round)</option></select>
+<input id="pbase2" type="color" aria-label="Gradient dewani pata">
+<label for="ptrim" style="margin:0">Wati pata</label><input id="ptrim" type="color">
+<button id="addbg" type="button">Background photo</button><input id="bgfile" type="file" accept="image/*" hidden>
+<button class="off" id="nobg" type="button">Photo ain</button>
+<label for="pzoom" style="margin:0">Zoom</label><input id="pzoom" type="range" min="100" max="300" value="100" style="width:110px">
+</div>
+<div class="row">
+<button class="off" id="minus" type="button" aria-label="Podi karanna">−</button><button class="off" id="plus" type="button" aria-label="Loku karanna">+</button>
+<button class="off" id="rl" type="button" aria-label="Wamata karakawanna">⟲</button><button class="off" id="rr" type="button" aria-label="Dakunata karakawanna">⟳</button>
+<button class="off" id="del" type="button">Ain karanna</button><button class="off" id="reset" type="button">Reset</button>
+</div>
+<div class="row"><button id="addimg" type="button">+ Photo</button><input id="addfile" type="file" accept="image/*" hidden><input id="addtxt" type="text" placeholder="Akuru" style="width:130px"><button id="addt" type="button">+ Text</button></div>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const SIZES=['S','M','L','XL','2XL'];
+const FIELDS=[['bw','Body palala',[49,51,53,55,57]],['bl','Body diga',[69,70,71,72,74]],['sw','Ath palala',[38,40,42,44,46]],['sl','Ath diga',[22,23,24,25,26]],['pw','Short palala',[46,48,50,52,54]],['pl','Short diga',[40,42,44,46,48]]];
+let size='M';
+const imgs={};
+$('tbl').innerHTML='<tr><th></th>'+SIZES.map(s=>'<th>'+s+'</th>').join('')+'</tr>'+FIELDS.map(([k,n,v])=>'<tr><th>'+n+'</th>'+v.map((x,i)=>`<td><input id="m_${k}_${i}" aria-label="${n} ${SIZES[i]}" type="number" min="10" max="120" step="0.5" value="${x}"></td>`).join('')+'</tr>').join('');
+SIZES.forEach(s=>{const b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=()=>{size=s;draw()};$('sizes').append(b)});
+const m=k=>{const i=SIZES.indexOf(size),v=parseFloat($(`m_${k}_${i}`).value);return Math.min(120,Math.max(10,v||FIELDS.find(f=>f[0]===k)[2][i]))};
+
+/* shapes in 0..1 of the piece box */
+function body(c,w,h,neck){c.moveTo(.30*w,0);c.quadraticCurveTo(.5*w,neck*h*2,.70*w,0);c.lineTo(.90*w,.05*h);c.quadraticCurveTo(.82*w,.25*h,w,.30*h);c.lineTo(w,h);c.lineTo(0,h);c.lineTo(0,.30*h);c.quadraticCurveTo(.18*w,.25*h,.10*w,.05*h);c.closePath()}
+function sleeve(c,w,h){c.moveTo(0,.45*h);c.bezierCurveTo(.25*w,.4*h,.28*w,0,.5*w,0);c.bezierCurveTo(.72*w,0,.75*w,.4*h,w,.45*h);c.lineTo(.90*w,h);c.lineTo(.10*w,h);c.closePath()}
+function short(c,w,h,flip){const X=x=>(flip?1-x:x)*w;c.moveTo(X(.10),0);c.lineTo(X(.86),0);c.quadraticCurveTo(X(.84),.4*h,X(1),.55*h);c.lineTo(X(.92),h);c.lineTo(X(0),h);c.lineTo(X(.04),.3*h);c.closePath()}
+const PIECES=[
+ ['front','Issaraha','bw','bl',(c,w,h)=>body(c,w,h,.09)],
+ ['back','Pitupasa','bw','bl',(c,w,h)=>body(c,w,h,.03)],
+ ['sleeveL','Wam atha','sw','sl',sleeve],
+ ['sleeveR','Dakunu atha','sw','sl',sleeve],
+ ['shortL','Wam short','pw','pl',(c,w,h)=>short(c,w,h,false)],
+ ['shortR','Dakunu short','pw','pl',(c,w,h)=>short(c,w,h,true)]];
+
+const L=(k,x,y)=>({k,x,y,s:1,r:0});
+const defaults=id=>id==='front'?[L('front',.5,.48)]:id==='back'?[L('back',.5,.68),L('name',.5,.21),L('num',.5,.40)]:id.startsWith('sleeve')?[L('slv',.5,.52)]:[L('sh',.5,.68)];
+const layers={},style={};
+const paintOps={};
+function shapePath(c,t,w,h){
+ c.beginPath();
+ if(t==='circle')c.ellipse(0,0,w/2,h/2,0,0,7);
+ else if(t==='tri'){c.moveTo(0,-h/2);c.lineTo(w/2,h/2);c.lineTo(-w/2,h/2)}
+ else if(t==='star')for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,k=i%2?.22:.5;c.lineTo(Math.cos(a)*w*k,Math.sin(a)*h*k)}
+ else c.rect(-w/2,-h/2,w,h);
+ c.closePath();
+}
+function drawStrokes(c,list,w,h){
+ for(const s of list){c.save();c.globalCompositeOperation=s.erase?'destination-out':'source-over';c.globalAlpha=s.erase?1:s.o;c.strokeStyle=s.color;c.lineWidth=s.size*w;c.lineCap=c.lineJoin='round';c.beginPath();s.pts.forEach(([x,y],i)=>i?c.lineTo(x*w,y*h):c.moveTo(x*w,y*h));const[x,y]=s.pts[s.pts.length-1];c.lineTo(x*w+.01,y*h);c.stroke();c.restore()}
+}
+const BOX={front:[.6,.45],back:[.45,.18],slv:[.3,.4],sh:[.3,.25],img:[.4,.3]},FONT={name:.075,num:.25,txt:.08};
+/* draws one layer (or only measures it) and returns its size */
+function layer(c,l,w,h,paint){
+ let bw,bh;c.save();c.translate(l.x*w,l.y*h);c.rotate(l.r);if(l.f)c.scale(-1,1);c.globalAlpha=l.o??1;
+ if(l.k==='shape'){
+  bw=w*(l.t==='stripe'?.8:.25)*l.s;bh=(l.t==='stripe'?w*.05:w*.25)*l.s;
+  if(paint){c.fillStyle=l.color;shapePath(c,l.t,bw,bh);c.fill()}
+ }else if(FONT[l.k]){
+  const text=l.k==='name'?$('pname').value.toUpperCase():l.k==='num'?$('pnum').value:l.text;
+  if(!text){c.restore();return null}
+  bh=h*FONT[l.k]*l.s;c.font=`bold ${bh}px ${l.font||'Impact,"Arial Black",sans-serif'}`;c.textAlign='center';c.textBaseline='middle';c.fillStyle=l.color||$('tcol').value;
+  const max=w*.7*l.s;bw=Math.min(max,c.measureText(text).width);if(paint){if(l.line){c.strokeStyle=l.line;c.lineWidth=bh*.12;c.lineJoin='round';c.strokeText(text,0,0,max)}c.fillText(text,0,0,max)}
+ }else{
+  const img=l.img||imgs[l.k];if(!img){c.restore();return null}
+  const k=Math.min(w*BOX[l.k][0]/img.width,h*BOX[l.k][1]/img.height)*l.s;bw=img.width*k;bh=img.height*k;
+  if(paint){if(l.br||l.ct||l.sat!==undefined)c.filter=`brightness(${l.br||100}%) contrast(${l.ct||100}%) saturate(${l.sat??100}%)`;c.drawImage(img,-bw/2,-bh/2,bw,bh)}
+ }
+ c.restore();return{bw,bh};
+}
+
+function render(p,ppc){
+ const [id,,kw,kh,shape]=p,a=Math.min(5,Math.max(0,+$('seam').value||0))*ppc,w=m(kw)*ppc,h=m(kh)*ppc;
+ const own=style[id]||{},pat=own.pat===undefined?imgs.pat:own.pat;
+ const cv=document.createElement('canvas');cv.width=Math.round(w+2*a);cv.height=Math.round(h+2*a);
+ const c=cv.getContext('2d');
+ c.imageSmoothingQuality='high';
+ const c1=own.base||$('base').value,type=own.grad||$('grad').value,W=cv.width,H=cv.height;
+ let fill=c1;
+ if(type&&type!=='none'){
+  fill=type==='r'?c.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.hypot(W,H)/2):c.createLinearGradient(0,0,type==='v'?0:W,type==='h'?0:H);
+  fill.addColorStop(0,c1);fill.addColorStop(1,own.base2||$('base2').value);
+ }
+ c.fillStyle=fill;c.fillRect(0,0,W,H);
+ if(pat){const i=pat,k=Math.max(cv.width/i.width,cv.height/i.height)*(own.zoom||$('zoom').value)/100;c.drawImage(i,(cv.width-i.width*k)/2,(cv.height-i.height*k)/2,i.width*k,i.height*k)}
+ c.save();c.translate(a,a);
+ /* trims */
+ c.strokeStyle=c.fillStyle=own.trim||$('trim').value;
+ if(id==='front'||id==='back'){c.lineWidth=3*ppc;c.beginPath();c.moveTo(.30*w,0);c.quadraticCurveTo(.5*w,(id==='front'?.18:.06)*h,.70*w,0);c.stroke()}
+ else if(id.startsWith('sleeve'))c.fillRect(-a,h-3*ppc,w+2*a,3*ppc+a);
+ else c.fillRect(-a,-a,w+2*a,4*ppc+a);
+ for(const l of layers[id]||=defaults(id))layer(c,l,w,h,true);
+ c.restore();
+ if(paintOps[id]?.length){const t=document.createElement('canvas');t.width=cv.width;t.height=cv.height;const x=t.getContext('2d');x.translate(a,a);drawStrokes(x,paintOps[id],w,h);c.drawImage(t,0,0);t.width=0}
+ /* cut to shape, keeping the bleed */
+ c.globalCompositeOperation='destination-in';
+ const mask=document.createElement('canvas');mask.width=cv.width;mask.height=cv.height;
+ const x=mask.getContext('2d');x.translate(a,a);x.beginPath();shape(x,w,h);x.fill();
+ if(a){x.lineWidth=2*a;x.lineJoin='round';x.stroke()}
+ c.drawImage(mask,0,0);mask.width=0;
+ return cv;
+}
+
+function draw(){
+ [...$('sizes').children].forEach(b=>b.className=b.textContent===size?'':'off');
+ $('grid').replaceChildren(...PIECES.map(p=>{
+  const d=document.createElement('div');d.className='pc';
+  const t=document.createElement('div');t.textContent=`${p[1]} — ${m(p[2])} × ${m(p[3])} cm`;
+  const b=document.createElement('button');b.type='button';b.textContent=p[1]+' download';b.onclick=()=>one(p);
+  const cv=render(p,5),e=document.createElement('button');cv.onclick=()=>open_(p);
+  e.type='button';e.className='off';e.textContent='✎ Photo / Pata / Edit';e.onclick=()=>open_(p);
+  d.dataset.id=p[0];
+  d.append(t,cv,e,b);return d}));
+}
+
+/* touch editor */
+let cur=null,sel=null,geo,raf=0;
+const ec=$('ec'),pts=new Map();
+function paint(){
+ raf=0;if(!cur)return;
+ const a=Math.min(5,Math.max(0,+$('seam').value||0)),W=m(cur[2]),H=m(cur[3]),st=$('stage'),d=Math.min(2,devicePixelRatio||1);
+ const fit=Math.min(st.clientWidth/(W+2*a),st.clientHeight/(H+2*a)),ppc=fit*d;
+ const src=render(cur,ppc);ec.width=src.width;ec.height=src.height;ec.style.width=src.width/d+'px';
+ const c=ec.getContext('2d');c.drawImage(src,0,0);
+ geo={a:a*ppc,w:W*ppc,h:H*ppc};
+ const box=sel&&layer(c,sel,geo.w,geo.h,false);
+ if(box){c.save();c.translate(geo.a+sel.x*geo.w,geo.a+sel.y*geo.h);c.rotate(sel.r);c.lineWidth=2*d;c.setLineDash([6*d,4*d]);c.strokeStyle='#ffd400';c.strokeRect(-box.bw/2,-box.bh/2,box.bw,box.bh);c.restore()}
+}
+const later=()=>{raf||=requestAnimationFrame(paint)};
+function open_(p){cur=p;sel=null;pts.clear();sync();past.length=future.length=0;stroke=null;$('epiece').value=p[0];$('etitle').textContent=p[1]+' — '+size;$('ed').hidden=false;document.body.style.overflow='hidden';paint()}
+function close_(){cur=null;stroke=null;setTool('move');$('ed').hidden=true;document.body.style.overflow='';draw()}
+const pos=e=>{const b=ec.getBoundingClientRect();return{x:(e.clientX-b.left)*ec.width/b.width-geo.a,y:(e.clientY-b.top)*ec.height/b.height-geo.a}};
+function hit(q){
+ const c=ec.getContext('2d'),list=layers[cur[0]],pad=12;
+ for(let i=list.length-1;i>=0;i--){const l=list[i],b=layer(c,l,geo.w,geo.h,false);if(!b)continue;
+  const dx=q.x-l.x*geo.w,dy=q.y-l.y*geo.h,u=dx*Math.cos(l.r)+dy*Math.sin(l.r),v=-dx*Math.sin(l.r)+dy*Math.cos(l.r);
+  if(Math.abs(u)<=b.bw/2+pad&&Math.abs(v)<=b.bh/2+pad)return l}
+ return null;
+}
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+ec.onpointerdown=e=>{e.preventDefault();try{ec.setPointerCapture(e.pointerId)}catch(x){}const q=pos(e);pts.set(e.pointerId,q);if(pts.size!==1){if(stroke){paintOps[cur[0]].pop();stroke=null;later()}if(tool==='move')snap=state();return}
+ if(tool==='brush'||tool==='eraser'){keep();stroke={erase:tool==='eraser',color:$('tcolr').value,size:$('tsize').value/500,o:$('top').value/100,pts:[[q.x/geo.w,q.y/geo.h]]};(paintOps[cur[0]]||=[]).push(stroke);later();return}
+ if(tool==='pick'){const d=ec.getContext('2d').getImageData(q.x+geo.a,q.y+geo.a,1,1).data;if(d[3]){$('tcolr').value='#'+[0,1,2].map(i=>d[i].toString(16).padStart(2,'0')).join('');setTool('brush')}return}
+ sel=hit(q);snap=state();syncSel();later()};
+ec.onpointermove=e=>{
+ const old=pts.get(e.pointerId);if(!old)return;const q=pos(e);
+ if(tool!=='move'){if(stroke&&pts.size===1){stroke.pts.push([q.x/geo.w,q.y/geo.h]);later()}pts.set(e.pointerId,q);return}
+ if(sel&&snap){keep(snap);snap=null}
+ if(sel&&pts.size===1){sel.x=clamp(sel.x+(q.x-old.x)/geo.w,0,1);sel.y=clamp(sel.y+(q.y-old.y)/geo.h,0,1)}
+ else if(sel&&pts.size===2){
+  const o=[...pts].find(x=>x[0]!==e.pointerId)[1],d0=Math.hypot(old.x-o.x,old.y-o.y),d1=Math.hypot(q.x-o.x,q.y-o.y);
+  if(d0>5){sel.s=clamp(sel.s*d1/d0,.1,6);sel.r+=Math.atan2(q.y-o.y,q.x-o.x)-Math.atan2(old.y-o.y,old.x-o.x)}
+  sel.x=clamp(sel.x+(q.x-old.x)/2/geo.w,0,1);sel.y=clamp(sel.y+(q.y-old.y)/2/geo.h,0,1);
+ }
+ pts.set(e.pointerId,q);later();
+};
+ec.onpointerup=ec.onpointercancel=e=>{pts.delete(e.pointerId);stroke=null};
+ec.addEventListener('wheel',e=>{e.preventDefault();if(sel){sel.s=clamp(sel.s*(e.deltaY<0?1.05:.95),.1,6);later()}},{passive:false});
+const act=(id,f)=>$(id).onclick=()=>{if(sel){keep();f(sel);later()}};
+act('plus',l=>l.s=clamp(l.s*1.1,.1,6));act('minus',l=>l.s=clamp(l.s/1.1,.1,6));
+act('rl',l=>l.r-=Math.PI/36);act('rr',l=>l.r+=Math.PI/36);
+act('del',l=>{const a=layers[cur[0]];a.splice(a.indexOf(l),1);sel=null});
+const own=()=>style[cur[0]]||={};
+function sync(){const o=style[cur[0]]||{};$('pbase').value=o.base||$('base').value;$('ptrim').value=o.trim||$('trim').value;$('pzoom').value=o.zoom||$('zoom').value;$('pgrad').value=o.grad||'';$('pbase2').value=o.base2||$('base2').value}
+for(const[id,k]of[['pbase','base'],['ptrim','trim'],['pzoom','zoom'],['pgrad','grad'],['pbase2','base2']])$(id).addEventListener('input',e=>{if(cur){own()[k]=e.target.value;later()}});
+$('addbg').onclick=()=>$('bgfile').click();
+$('bgfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f||!cur)return;const i=new Image(),u=URL.createObjectURL(f),o=own();
+ i.onload=()=>{URL.revokeObjectURL(u);o.pat=i;later()};i.src=u};
+$('nobg').onclick=()=>{own().pat=null;later()};
+$('reset').onclick=()=>{keep();delete paintOps[cur[0]];delete style[cur[0]];sync();layers[cur[0]]=defaults(cur[0]);sel=null;later()};
+$('done').onclick=close_;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)close_()});
+addEventListener('resize',()=>{if(cur)later()});
+$('addimg').onclick=()=>$('addfile').click();
+$('addfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f||!cur)return;const i=new Image(),u=URL.createObjectURL(f),id=cur[0];
+ i.onload=()=>{URL.revokeObjectURL(u);const l=L('img',.5,.5);l.img=i;keep();layers[id].push(l);sel=l;setTool('move');later()};i.src=u};
+$('addt').onclick=()=>{const text=$('addtxt').value.trim();if(!text)return;keep();setTool('move');const l=L('txt',.5,.55);l.text=text;l.font=$('tfont').value;layers[cur[0]].push(l);sel=l;$('addtxt').value='';later()};
+
+/* tools */
+let tool='move',stroke=null,snap=null;const past=[],future=[];
+const state=()=>({l:(layers[cur[0]]||[]).map(l=>({...l})),p:[...(paintOps[cur[0]]||[])],s:{...style[cur[0]]}});
+function keep(v=state()){past.push(v);if(past.length>40)past.shift();future.length=0}
+function restore(v){const id=cur[0];layers[id]=v.l.map(l=>({...l}));paintOps[id]=[...v.p];style[id]={...v.s};sel=null;sync();later()}
+$('undoE').onclick=()=>{if(past.length){future.push(state());restore(past.pop())}};
+$('redoE').onclick=()=>{if(future.length){past.push(state());restore(future.pop())}};
+function setTool(t){tool=t;for(const b of document.querySelectorAll('[data-tool]'))b.className=b.dataset.tool===t?'':'off';if(t!=='move'){sel=null;later()}}
+for(const b of document.querySelectorAll('[data-tool]'))b.onclick=()=>setTool(b.dataset.tool);
+for(const b of document.querySelectorAll('[data-shape]'))b.onclick=()=>{keep();setTool('move');const l=L('shape',.5,.5);l.t=b.dataset.shape;l.color=$('tcolr').value;l.o=$('top').value/100;(layers[cur[0]]||=defaults(cur[0])).push(l);sel=l;later()};
+function syncSel(){if(!sel)return;$('fbr').value=sel.br||100;$('fct').value=sel.ct||100;$('fsat').value=sel.sat??100;$('top').value=(sel.o??1)*100;if(sel.color)$('tcolr').value=sel.color}
+const live=(id,f)=>{$(id).addEventListener('pointerdown',()=>{if(cur&&sel)keep()});$(id).addEventListener('input',e=>{if(cur&&sel){f(sel,e.target.value);later()}})};
+live('tcolr',(l,v)=>{if(l.k==='shape'||FONT[l.k])l.color=v});live('top',(l,v)=>l.o=v/100);live('tfont',(l,v)=>{if(FONT[l.k])l.font=v});live('tline',(l,v)=>{if(FONT[l.k])l.line=v});
+live('fbr',(l,v)=>l.br=+v);live('fct',(l,v)=>l.ct=+v);live('fsat',(l,v)=>l.sat=+v);
+act('lineon',l=>{if(FONT[l.k])l.line=l.line?null:$('tline').value});
+act('flip',l=>l.f=!l.f);
+act('dup',l=>{sel={...l,x:clamp(l.x+.06,0,1),y:clamp(l.y+.06,0,1)};layers[cur[0]].push(sel)});
+const order=d=>l=>{const a=layers[cur[0]],i=a.indexOf(l),j=clamp(i+d,0,a.length-1);a.splice(i,1);a.splice(j,0,l)};
+act('up',order(1));act('down',order(-1));
+/* clears the plain colour around a picture, starting from its edges */
+act('nowhite',l=>{
+ const img=l.img||imgs[l.k];if(!img)return;
+ const k=Math.min(1,2000/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+ const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);
+ const d=x.getImageData(0,0,c.width,c.height),u=d.data,W=c.width,H=c.height,ref=[u[0],u[1],u[2]],seen=new Uint8Array(W*H),todo=[];
+ const add=i=>{if(!seen[i]){seen[i]=1;const j=i*4;if(u[j+3]<8||Math.abs(u[j]-ref[0])+Math.abs(u[j+1]-ref[1])+Math.abs(u[j+2]-ref[2])<70){u[j+3]=0;todo.push(i)}}};
+ for(let i=0;i<W;i++){add(i);add((H-1)*W+i)}for(let i=0;i<H;i++){add(i*W);add(i*W+W-1)}
+ while(todo.length){const i=todo.pop(),cx=i%W;if(cx)add(i-1);if(cx<W-1)add(i+1);if(i>=W)add(i-W);if(i<W*(H-1))add(i+W)}
+ x.putImageData(d,0,0);l.img=c;
+});
+$('epiece').replaceChildren(...PIECES.map(p=>new Option(p[1],p[0])));
+$('epiece').onchange=()=>{const p=PIECES.find(q=>q[0]===$('epiece').value);open_(p)};
+const showTools=on=>{$('tools').hidden=!on;$('toolbtn').className=on?'':'off';if(!on)setTool('move');later()};
+$('toolbtn').onclick=()=>showTools($('tools').hidden);
+$('t_tools').onclick=()=>{tab(false);$('tools').hidden=false;$('toolbtn').className='';setTool('move');open_(PIECES[0])};
+
+/* drag and drop */
+function addPhoto(p,file,x,y){
+ const i=new Image(),u=URL.createObjectURL(file);
+ i.onload=()=>{URL.revokeObjectURL(u);const l=L('img',x,y);l.img=i;(layers[p[0]]||=defaults(p[0])).push(l);if(cur){if(cur===p)sel=l;later()}else draw()};
+ i.onerror=()=>{URL.revokeObjectURL(u);$('msg').textContent='E photo eka open karanna bari una.'};
+ i.src=u;
+}
+function fillPhoto(p,file){
+ const i=new Image(),u=URL.createObjectURL(file);
+ i.onload=()=>{URL.revokeObjectURL(u);const o=style[p[0]]||={};o.pat=i;o.zoom=100;if(cur){if(cur===p)sync();later()}else draw()};
+ i.onerror=()=>{URL.revokeObjectURL(u);$('msg').textContent='E photo eka open karanna bari una.'};
+ i.src=u;
+}
+const zone=e=>e.target.closest?.('.pc, #stage, input[type=file], #ai');
+const unmark=()=>document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));
+addEventListener('dragover',e=>{if(!e.dataTransfer.types.includes('Files'))return;e.preventDefault();unmark();const z=zone(e);z?.classList.add('over');e.dataTransfer.dropEffect=z?'copy':'none'});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)unmark()});
+addEventListener('drop',e=>{
+ if(!e.dataTransfer.types.includes('Files'))return;e.preventDefault();unmark();
+ const z=zone(e),files=[...e.dataTransfer.files].filter(f=>f.type.startsWith('image/'));if(!z||!files.length)return;
+ if(z.id==='ai')return addShots(files);
+ if(z.type==='file'){const t=new DataTransfer();t.items.add(files[0]);z.files=t.files;z.dispatchEvent(new Event('change'));return}
+ const p=z.id==='stage'?cur:PIECES.find(q=>q[0]===z.dataset.id);if(!p)return;
+ const cv=z.querySelector('canvas'),b=cv.getBoundingClientRect();
+ let x=.5,y=.5;
+ if(e.target===cv){
+  const a=Math.min(5,Math.max(0,+$('seam').value||0)),W=m(p[2]),H=m(p[3]);
+  x=clamp(((e.clientX-b.left)/b.width*(W+2*a)-a)/W,0,1);y=clamp(((e.clientY-b.top)/b.height*(H+2*a)-a)/H,0,1);
+ }
+ if($('dropmode').value==='fill')fillPhoto(p,files[0]);else files.forEach(f=>addPhoto(p,f,x,y));
+});
+
+/* AI tab */
+const tab=ai=>{$('ai').hidden=!ai;$('design').hidden=ai;$('t_ai').className=ai?'':'off';$('t_design').className=ai?'off':'';if(!ai)draw()};
+$('t_ai').onclick=()=>tab(true);$('t_design').onclick=()=>tab(false);
+/* swipe left: AI chat, swipe right: design */
+let from=null;
+addEventListener('touchstart',e=>{const t=e.touches[0];from=e.touches.length===1&&!cur&&!e.target.closest('input,textarea,select,#thumbs')?{x:t.clientX,y:t.clientY,at:Date.now()}:null},{passive:true});
+addEventListener('touchcancel',()=>{from=null});
+addEventListener('touchend',e=>{
+ if(!from||e.touches.length)return;const t=e.changedTouches[0],dx=t.clientX-from.x,dy=t.clientY-from.y,quick=Date.now()-from.at<700;from=null;
+ if(!quick||Math.abs(dx)<70||Math.abs(dx)<2*Math.abs(dy))return;
+ const toAi=dx<0;if(toAi!==$('ai').hidden)return;
+ tab(toAi);const v=$(toAi?'ai':'design');v.classList.remove('from-r','from-l');void v.offsetWidth;v.classList.add(toAi?'from-r':'from-l');
+},{passive:true});
+const turns=[];
+const store={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return this_mem[k]||''}},set:(k,v)=>{this_mem[k]=v;try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}},this_mem={};
+const prov=()=>$('prov').value,key=()=>store.get('key_'+prov());
+const GEM='https://generativelanguage.googleapis.com/v1beta/',OAI='https://api.openai.com/v1/';
+async function call(url,body,signal){
+ const head=prov()==='gemini'?{'x-goog-api-key':key()}:{Authorization:'Bearer '+key()};
+ if(body)head['Content-Type']='application/json';
+ let res;
+ try{res=await fetch(url,{method:body?'POST':'GET',headers:head,body:body&&JSON.stringify(body),signal})}
+ catch(e){throw{code:e.name==='AbortError'?'cancelled':'network'}}
+ const data=await res.json().catch(()=>({}));
+ if(!res.ok)throw{code:res.status===429?'rate_limited':'api',message:data.error?.message||('HTTP '+res.status)};
+ return data;
+}
+async function models(){
+ $('model').replaceChildren();if(!key()){$('keymsg').textContent='API key ekak danna.';return}
+ $('keymsg').textContent='Models gannawa...';
+ try{
+  let list;
+  if(prov()==='gemini')list=(await call(GEM+'models?pageSize=1000')).models.filter(x=>x.supportedGenerationMethods?.includes('generateContent')).map(x=>x.name.replace('models/','')).filter(n=>n.startsWith('gemini')&&!/tts|image|audio|live|embed/.test(n));
+  else list=(await call(OAI+'models')).data.map(x=>x.id).filter(n=>/^(gpt-|o\d)/.test(n)&&!/audio|realtime|tts|transcribe|image|search|instruct|codex/.test(n));
+  list.sort().reverse();
+  $('model').replaceChildren(...list.map(n=>new Option(n,n)));
+  const old=store.get('model_'+prov());
+  const pick=list.includes(old)?old:list.find(n=>/flash|mini/.test(n)&&!/preview|exp|lite|nano/.test(n))||list[0];
+  if(pick)$('model').value=pick;
+  $('keymsg').textContent=pick?'Key eka hari. Model ekak thoranna.':'Use karanna puluwan model ekak hambune na.';
+ }catch(e){$('keymsg').textContent='Key eka wada karanne na: '+(e.message||'network error')}
+}
+$('keybtn').onclick=()=>{$('keybox').hidden=!$('keybox').hidden};
+$('prov').onchange=()=>{store.set('prov',prov());$('apikey').value='';models()};
+$('model').onchange=()=>store.set('model_'+prov(),$('model').value);
+$('savekey').onclick=()=>{const k=$('apikey').value.trim();if(!k)return;store.set('key_'+prov(),k);$('apikey').value='';models()};
+$('delkey').onclick=()=>{store.set('key_'+prov(),'');models()};
+$('prov').value=store.get('prov')||'gemini';models();
+const small=file=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(file);i.onload=()=>{const k=Math.min(1,1200/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.85))};i.onerror=no;i.src=u});
+const api={
+ limits:async()=>({images:{maxCount:4}}),
+ async json(msgs,{signal,images=[]}){
+  const model=$('model').value;if(!key()||!model){$('keybox').hidden=false;throw{code:'nokey'}}
+  const pics=await Promise.all(images.map(small)),last=msgs.length-1;let text;
+  if(prov()==='gemini'){
+   const d=await call(GEM+'models/'+encodeURIComponent(model)+':generateContent',{contents:msgs.map((x,n)=>({role:x.role==='assistant'?'model':'user',parts:[{text:x.content},...(n===last?pics.map(p=>({inlineData:{mimeType:'image/jpeg',data:p.split(',')[1]}})):[])]})),generationConfig:{responseMimeType:'application/json'}},signal);
+   text=d.candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||'').join('');
+  }else{
+   const d=await call(OAI+'chat/completions',{model,response_format:{type:'json_object'},messages:msgs.map((x,n)=>({role:x.role,content:n===last&&pics.length?[{type:'text',text:x.content},...pics.map(url=>({type:'image_url',image_url:{url}}))]:x.content}))},signal);
+   text=d.choices?.[0]?.message?.content;
+  }
+  try{return JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1))}catch(e){throw{code:'api',message:'Uththare kiyawanna bari una. Aye try karanna.'}}
+ }
+},ai=Promise.resolve(api);
+const RULES=`You help with a jersey and shorts print design tool. Reply with only JSON:
+{"reply":"short answer in the user's language and script (Singlish if they write romanized Sinhala)","apply":null or {"base":"#rrggbb","trim":"#rrggbb","textColor":"#rrggbb","name":"","number":"","svg":""}}
+Include only the fields the user needs. "svg" is an optional abstract background pattern: a complete <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1300" viewBox="0 0 1000 1300"> using only shapes and gradients. Never draw brand logos, trademarks, mascots or characters. You cannot create photos. The user may attach photos: look at them and use their colours and style if asked. The page already has buttons to put an attached photo on the design as background or logo.`;
+function bubble(text,me){const d=document.createElement('div');d.className='msg'+(me?' me':'');d.textContent=text;$('log').append(d);d.scrollIntoView({block:'nearest'});return d}
+function apply(a){
+ const hex=v=>/^#[0-9a-f]{6}$/i.test(v);
+ for(const[k,id]of[['base','base'],['trim','trim'],['textColor','tcol']])if(hex(a[k]))$(id).value=a[k];
+ if(typeof a.name==='string'&&a.name)$('pname').value=a.name.slice(0,16);
+ if(a.number!=null&&a.number!=='')$('pnum').value=String(a.number).slice(0,3);
+ for(const id in style){delete style[id].base;delete style[id].trim}
+ if(typeof a.svg==='string'&&a.svg.startsWith('<svg')){
+  const i=new Image();i.onload=()=>{imgs.pat=i;draw()};i.onerror=()=>bubble('Background pattern eka hadenne na. Aye illanna.');
+  i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(a.svg);
+ }
+ tab(false);
+}
+let ctl,shots=[];
+function showShots(){
+ $('thumbs').replaceChildren(...shots.map(x=>{
+  const d=document.createElement('div'),i=document.createElement('img');d.className='th';i.src=x.url;i.alt=x.file.name;d.append(i);
+  const btn=(t,f)=>{const b=document.createElement('button');b.type='button';b.className='off';b.textContent=t;b.onclick=f;d.append(b)};
+  btn('Background',()=>{imgs.pat=x.img;for(const id in style)delete style[id].pat;tab(false)});
+  btn('Logo',()=>{imgs.front=x.img;tab(false)});
+  btn('✕ Ain',()=>{shots=shots.filter(y=>y!==x);showShots()});
+  return d}));
+}
+function addShots(files){
+ for(const file of[...files].filter(f=>f.type.startsWith('image/'))){
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{if(shots.length>=4)return bubble('Photos 4k witharai. Ekak ain karanna.');shots.push({file,url,img});showShots();};
+  img.onerror=()=>bubble('E photo eka open karanna bari una.');img.src=url;
+ }
+}
+$('pick').onclick=()=>$('chatfile').click();
+$('chatfile').onchange=e=>{addShots(e.target.files);e.target.value=''};
+$('q').addEventListener('paste',e=>{if(e.clipboardData.files.length){e.preventDefault();addShots(e.clipboardData.files)}});
+$('stop').onclick=()=>ctl?.abort();
+/* "back" + photo: put it on that piece straight away, without AI */
+function command(text){
+ const words=text.toLowerCase().split(/[\s,.+&]+/).filter(Boolean),has=(...a)=>a.some(w=>words.includes(w));
+ const FILL=['ekata','eka','ekatath','danna','dapan','add','karanna','karanda','wenna','shirt','shart','shatr','bro','me','photo','logo','to','the','and','saha','ta','kata','side','paththa','paththata'];
+ const PART=['front','issaraha','isaraha','back','pitupasa','pitipassa','short','shorts','atha','ath','sleeve','sleeves','hand','wam','left','dakunu','right','all','okkoma'];
+ if(!words.length||!words.every(w=>FILL.includes(w)||PART.includes(w)))return null;
+ const left=has('wam','left'),right=has('dakunu','right'),side=(a,b)=>left&&!right?[a]:right&&!left?[b]:[a,b];
+ let ids=[];
+ if(has('front','issaraha','isaraha'))ids.push('front');
+ if(has('back','pitupasa','pitipassa'))ids.push('back');
+ if(has('atha','ath','sleeve','sleeves','hand'))ids.push(...side('sleeveL','sleeveR'));
+ if(has('short','shorts'))ids.push(...side('shortL','shortR'));
+ if(has('all','okkoma'))ids=PIECES.map(p=>p[0]);
+ return ids.length?{ids,logo:has('logo')}:null;
+}
+function place(cmd,text){
+ const shot=shots[shots.length-1],mine=bubble(text,true),thumb=document.createElement('img');
+ thumb.src=shot.url;thumb.alt=shot.file.name;mine.append(thumb);
+ const pieces=PIECES.filter(p=>cmd.ids.includes(p[0]));
+ for(const p of pieces){
+  if(cmd.logo){const l=L('img',.5,.5);l.img=shot.img;(layers[p[0]]||=defaults(p[0])).push(l)}
+  else{const o=style[p[0]]||={};o.pat=shot.img;o.zoom=100}
+ }
+ const out=bubble('Hari, '+pieces.map(p=>p[1]).join(', ')+' ekata photo eka damma.');
+ for(const p of pieces.slice(0,2)){const c=render(p,2.5);c.style.cssText='display:block;max-width:140px;margin-top:8px';out.append(c)}
+ const b=document.createElement('button');b.type='button';b.textContent='Design eka balanna';b.onclick=()=>tab(false);out.append(b);
+ out.scrollIntoView({block:'nearest'});
+ shots=shots.filter(x=>x!==shot);showShots();if($('q').value.trim()===text)$('q').value='';
+}
+for(const b of document.querySelectorAll('[data-cmd]'))b.onclick=()=>{
+ $('q').value=b.dataset.cmd;$('q').focus({preventScroll:true});$('composer').scrollIntoView({block:'nearest'});
+};
+$('send').onclick=async()=>{
+ const text=$('q').value.trim();if(!text||$('send').disabled)return;
+ const cmd=command(text);if(cmd){if(shots.length)return place(cmd,text);return bubble('Mulinma + eken photo eka add karala passe ↑ obanna.')}
+ $('send').disabled=true;const sent=[...shots],mine=bubble(text,true);
+ for(const x of sent){const i=document.createElement('img');i.src=x.url;i.alt=x.file.name;mine.append(i)}
+ const out=bubble('Hithanawa...');
+ try{
+  const sample=await ai;
+  if(!sample){out.textContent='AI eka methana wada karanne na. Claude eke artifact eka open karala try karanna.';return}
+  ctl=new AbortController();$('stop').hidden=false;
+  const opts={cache:false,signal:ctl.signal};
+  if(sent.length){
+   const cap=(await sample.limits().catch(()=>null))?.images;
+   if(!cap){out.textContent='Methana AI ekata photos yawanna ba. Photo nathuwa try karanna.';return}
+   opts.images=sent.slice(0,cap.maxCount).map(x=>x.file);
+  }
+  const ask={role:'user',content:text};
+  const res=await sample.json([{role:'user',content:RULES},...turns.slice(-8),ask],opts);
+  out.textContent=String(res.reply||'Hari.');
+  turns.push(ask,{role:'assistant',content:JSON.stringify({reply:res.reply,apply:res.apply&&{...res.apply,svg:undefined}})});
+  while(turns.length&&turns.length>8)turns.splice(0,2);
+  $('q').value='';
+  if(res.apply){const b=document.createElement('button');b.type='button';b.textContent='Design ekata danna';b.onclick=()=>apply(res.apply);out.append(b)}
+ }catch(e){
+  out.textContent={cancelled:'Nawaththuwa.',not_granted:'AI use karanna avasara dunne na.',image_rejected:'Photo eka yawanna bari una. Podi JPG hari PNG ekak danna.',rate_limited:'Limit eka iwarai. Tikak welawakin try karanna.'}[e.code]||(e.code==='nokey'?'Mulinma 🔑 API Key eken key ekak save karanna.':e.code==='network'?'Connect wenna bari una. Internet eka balanna.':'Error: '+(e.message||'Aye try karanna.'));
+ }finally{$('send').disabled=false;$('stop').hidden=true}
+};
+/* one tap: photo in, AI designs the whole kit, nothing added to the chat */
+const PRO=`You are a professional sportswear designer. Look at the attached photo and design a matching jersey and shorts kit with rich small details, using its colours and mood. Reply with only JSON:
+{"base":"#rrggbb","trim":"#rrggbb","textColor":"#rrggbb","shirt":"<svg ...>","shorts":"<svg ...>"}
+"shirt" is a complete <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1300" viewBox="0 0 1000 1300">. "shorts" is a complete <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000"> for the LEFT leg, outer side at the left edge.
+Layer the details: a base gradient, a subtle repeating <pattern> texture, dynamic diagonal or curved panels, thin pinstripes, side panels, halftone dots or speed lines. Keep the centre of the shirt calm, because the photo and the number go there. Keep textColor readable on the background. Use only shapes, paths, gradients and patterns: no <image>, no scripts, no text, no brand logos, trademarks, mascots or characters. Each svg under 6000 characters.`;
+const svgImage=src=>new Promise((ok,no)=>{if(typeof src!=='string'||!src.trim().startsWith('<svg'))return no({code:'invalid_json'});const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no({code:'invalid_json'});i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src.trim())});
+const mirrored=i=>{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.translate(c.width,0);x.scale(-1,1);x.drawImage(i,0,0);return c};
+let before=null,proCtl=null;
+async function proDesign(file){
+ const say=t=>$('prostat').textContent=t,b=$('pro');b.disabled=true;$('stop').hidden=false;say('AI design eka hadanawa... vinadiyak witara yanna puluwan.');
+ try{
+  const sample=await ai;if(!sample){say('AI eka methana wada karanne na.');return}
+  const cap=(await sample.limits().catch(()=>null))?.images;if(!cap){say('Methana AI ekata photos yawanna ba.');return}
+  const photo=await new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(file);i.onload=()=>ok(i);i.onerror=()=>no({code:'image_rejected'});i.src=u});
+  proCtl=ctl=new AbortController();
+  const d=await sample.json(PRO,{images:[file],signal:proCtl.signal,cache:false,modelTier:'complex'});
+  const[shirt,shorts]=await Promise.all([svgImage(d.shirt),svgImage(d.shorts)]);
+  before={imgs:{...imgs},style:structuredCloneStyle(),colors:['base','trim','tcol'].map(id=>$(id).value),layers:Object.fromEntries(Object.entries(layers).map(([k,v])=>[k,v.map(l=>({...l}))]))};
+  const hex=v=>/^#[0-9a-f]{6}$/i.test(v);
+  for(const[k,id]of[['base','base'],['trim','trim'],['textColor','tcol']])if(hex(d[k]))$(id).value=d[k];
+  for(const id in style)delete style[id];
+  const right=mirrored(shorts);
+  for(const[id]of PIECES)style[id]={pat:id==='shortL'?shorts:id==='shortR'?right:shirt,zoom:100};
+  imgs.front=imgs.sh=photo;
+  for(const[id,k,x,y]of[['front','front',.5,.48],['shortL','sh',.5,.68],['shortR','sh',.5,.68]]){const list=layers[id]||=defaults(id);if(!list.some(l=>l.k===k))list.push(L(k,x,y))}
+  say('');$('undo').hidden=false;tab(false);$('msg').textContent='AI design eka damma.';$('grid').scrollIntoView({block:'start'});
+ }catch(e){
+  say({cancelled:'Nawaththuwa.',nokey:'Mulinma 🔑 eken API key ekak save karanna.',not_granted:'AI use karanna avasara dunne na.',rate_limited:'Limit eka iwarai. Tikak welawakin try karanna.',image_rejected:'E photo eka yawanna bari una. Podi JPG hari PNG ekak danna.',invalid_json:'Design eka sampurna une na. Aye try karanna.'}[e.code]||'Design eka hadanna bari una. '+(e.message||'Aye try karanna.'));
+ }finally{b.disabled=false;$('stop').hidden=true;proCtl=null}
+}
+function structuredCloneStyle(){return Object.fromEntries(Object.entries(style).map(([k,v])=>[k,{...v}]))}
+$('pro').onclick=()=>$('profile').click();
+$('profile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)proDesign(f)};
+$('undo').onclick=()=>{
+ if(!before)return;
+ for(const k of['pat','front','back','slv','sh'])delete imgs[k];Object.assign(imgs,before.imgs);
+ for(const id in style)delete style[id];Object.assign(style,before.style);
+ for(const id in layers)delete layers[id];Object.assign(layers,before.layers);
+ ['base','trim','tcol'].forEach((id,i)=>$(id).value=before.colors[i]);
+ before=null;$('undo').hidden=true;$('msg').textContent='Kalin design eka awa.';draw();
+};
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('send').click()}});
+
+/* cutting marks go in a margin outside the piece, never over the design */
+const MARGIN=3.5;
+function withMarks(src,p,ppc){
+ const a=Math.min(5,Math.max(0,+$('seam').value||0)),W=m(p[2]),H=m(p[3]),g=MARGIN*ppc,aw=a*ppc,w=W*ppc,h=H*ppc,t=Math.max(2,.12*ppc);
+ const cv=document.createElement('canvas');cv.width=Math.round(src.width+2*g);cv.height=Math.round(src.height+2*g);
+ const c=cv.getContext('2d');
+ /* a ring just outside the cut edge, broken into dashes */
+ c.save();c.translate(g+aw,g+aw);c.lineJoin='round';c.beginPath();p[4](c,w,h);c.strokeStyle='#000';c.lineWidth=2*(aw+t);c.stroke();
+ c.globalCompositeOperation='destination-out';c.fill();if(aw){c.lineWidth=2*aw;c.stroke()}c.restore();
+ const d=Math.max(4,Math.round(.8*ppc)),tile=document.createElement('canvas');tile.width=tile.height=d*2;
+ const x=tile.getContext('2d');x.fillRect(0,0,d,d);x.fillRect(d,d,d,d);
+ c.globalCompositeOperation='destination-in';c.fillStyle=c.createPattern(tile,'repeat');c.fillRect(0,0,cv.width,cv.height);
+ c.globalCompositeOperation='source-over';c.drawImage(src,g,g);
+ c.strokeStyle=c.fillStyle='#000';c.lineWidth=t;c.font=`bold ${.9*ppc}px Arial,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
+ const line=(x1,y1,x2,y2,dash)=>{c.setLineDash(dash?[.6*ppc,.4*ppc]:[]);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()};
+ const label=(text,x,y,r)=>{c.save();c.translate(x,y);c.rotate(r);c.setLineDash([]);c.strokeStyle='#fff';c.lineWidth=.25*ppc;c.strokeText(text,0,0);c.fillText(text,0,0);c.restore()};
+ const x0=g+aw,x1=x0+w,y0=g+aw,y1=y0+h,by=cv.height-g*.4,lx=g*.4,cut=n=>+(n+2*a).toFixed(1);
+ line(x0,by,x1,by,true);line(x0,by-g*.25,x0,by+g*.25);line(x1,by-g*.25,x1,by+g*.25);
+ line(lx,y0,lx,y1,true);line(lx-g*.25,y0,lx+g*.25,y0);line(lx-g*.25,y1,lx+g*.25,y1);
+ label(`Palala ${W} cm  (kapana ${cut(W)} cm)`,(x0+x1)/2,by-.75*ppc,0);
+ label(`Diga ${H} cm  (kapana ${cut(H)} cm)`,lx+.85*ppc,(y0+y1)/2,-Math.PI/2);
+ label(`${p[1]} — size ${size}  |  - - - kapana iri  |  awasara ${a} cm`,cv.width/2,g*.4,0);
+ return cv;
+}
+
+/* PNG with real print DPI, and a plain store-only ZIP */
+const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
+const crc=u=>{let c=~0;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return(~c)>>>0};
+async function png(p){
+ let dpi=+$('ppi').value,ppc=dpi/2.54;
+ const a=+$('seam').value||0,extra=2*a+($('marks').checked?2*MARGIN:0),px=(m(p[2])+extra)*(m(p[3])+extra)*ppc*ppc,MAX=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?16000000:/Android/.test(navigator.userAgent)?36000000:80000000;
+ if(px>MAX){ppc*=Math.sqrt(MAX/px)*.998;dpi=Math.floor(ppc*2.54)}
+ let cv=render(p,ppc);
+ if($('marks').checked){const out=withMarks(cv,p,ppc);cv.width=0;cv=out}
+ const blob=await new Promise(r=>cv.toBlob(r,'image/png'));cv.width=0;
+ if(!blob)throw new Error('image');
+ const u=new Uint8Array(await blob.arrayBuffer());
+ const ch=new Uint8Array(21),v=new DataView(ch.buffer),ppm=Math.round(ppc*100);
+ v.setUint32(0,9);ch.set([112,72,89,115],4);v.setUint32(8,ppm);v.setUint32(12,ppm);ch[16]=1;v.setUint32(17,crc(ch.subarray(4,17)));
+ return{name:`${size}-${p[0]}-${dpi}dpi.png`,dpi,data:new Blob([u.subarray(0,33),ch,u.subarray(33)],{type:'image/png'})};
+}
+async function zip(files){
+ const parts=[],dir=[];let off=0;
+ for(const f of files){
+  const u=new Uint8Array(await f.data.arrayBuffer()),n=new TextEncoder().encode(f.name),c=crc(u);
+  const l=new DataView(new ArrayBuffer(30));l.setUint32(0,0x04034b50,true);l.setUint16(4,20,true);l.setUint16(12,33,true);l.setUint32(14,c,true);l.setUint32(18,u.length,true);l.setUint32(22,u.length,true);l.setUint16(26,n.length,true);
+  const d=new DataView(new ArrayBuffer(46));d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(14,33,true);d.setUint32(16,c,true);d.setUint32(20,u.length,true);d.setUint32(24,u.length,true);d.setUint16(28,n.length,true);d.setUint32(42,off,true);
+  parts.push(l,n,f.data);dir.push(d,n);off+=30+n.length+u.length;
+ }
+ const len=dir.reduce((s,x)=>s+x.byteLength,0),e=new DataView(new ArrayBuffer(22));
+ e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,len,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...dir,e],{type:'application/zip'});
+}
+const dl=window.claude?.use?window.claude.use('downloads'):null;
+async function save(filename,data){
+ const d=await dl;
+ if(d)return d.save({filename,data});
+ const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
+let busy=false;
+async function job(fn){
+ if(busy)return;busy=true;$('msg').textContent='Hadanawa...';
+ try{$('msg').textContent=await fn()}catch(e){$('msg').textContent='Download une na. Aye try karanna, nathnam DPI adu karanna.'}
+ busy=false;
+}
+const one=p=>job(async()=>{const f=await png(p);await save(f.name,f.data);return `${f.name} hari (${f.dpi} DPI).`});
+$('all').onclick=()=>job(async()=>{const fs=[];for(const p of PIECES)fs.push(await png(p));await save(`kit-${size}.zip`,await zip(fs));return `kit-${size}.zip hari. DPI: ${Math.min(...fs.map(f=>f.dpi))}–${Math.max(...fs.map(f=>f.dpi))}.`});
+
+['pat','front','back','slv','sh'].forEach(k=>$('f_'+k).onchange=e=>{
+ const f=e.target.files[0];if(!f){delete imgs[k];return draw()}
+ const i=new Image(),u=URL.createObjectURL(f);
+ i.onload=()=>{imgs[k]=i;URL.revokeObjectURL(u);draw()};
+ i.onerror=()=>{$('msg').textContent='E photo eka open karanna bari una. PNG hari JPG hari danna.'};
+ i.src=u;
+});
+$('clear').onclick=()=>{for(const k of['pat','front','back','slv','sh']){delete imgs[k];$('f_'+k).value=''}for(const id in layers)layers[id]=layers[id].filter(l=>l.k!=='img');for(const id in style)delete style[id].pat;draw()};
+let t;document.addEventListener('input',e=>{if(e.target.type==='file'||cur)return;clearTimeout(t);t=setTimeout(draw,150)});
+draw();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
