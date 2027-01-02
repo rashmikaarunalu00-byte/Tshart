@@ -72,8 +72,10 @@ input[type=file]:not([hidden]){border:2px dashed var(--line);padding:12px 6px}
 #layers{width:148px;flex:none;overflow:auto;display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;box-sizing:border-box}#layers[hidden]{display:none}
 #llist{display:flex;flex-direction:column;gap:5px}.ladd{display:flex;gap:3px}#layers .ladd button{flex:1;min-width:0;min-height:32px;padding:2px 0;font-size:12px}
 .lr{border:1px solid var(--line);border-radius:8px;padding:4px;flex:none}.lr.on{border-color:var(--acc);outline:2px solid var(--acc)}.lr.dim .lt{opacity:.4}.lr.over{background:var(--line)}
-.lt{display:flex;gap:5px;align-items:center}.lt canvas,.lt input[type=color],.lt>span:first-child:not(.ln){width:28px;height:28px;flex:none;padding:0}
-.ln{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;touch-action:none;cursor:grab;user-select:none;padding:6px 0}
+.lt{display:flex;gap:5px;align-items:center}.lt canvas,.lt input[type=color],.lt>span:not(.ln):not(.lh){width:28px;height:28px;flex:none;padding:0}
+.ln{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;padding:6px 0}
+.lr[data-i]{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;position:relative;background:var(--card);transition:transform .12s}.lr.drag{transition:none;z-index:2;box-shadow:0 6px 16px rgba(0,0,0,.45);border-color:var(--acc)}
+.lh{touch-action:none;flex:none;font-size:18px;line-height:1;padding:8px 2px;opacity:.7}
 .la{display:flex;gap:2px;justify-content:flex-end}#layers .la button{padding:1px 0;min-width:0;width:30px;min-height:26px;font-size:11px}
 @media (max-width:899px){#ed #ctrls{max-height:34vh}#ed>small{display:none}#layers>small{display:none}}
 @media (min-width:900px){#mid{grid-column:2;grid-row:2}#layers{width:200px}}
@@ -161,7 +163,7 @@ Oyata one design eka kiyanna. Udaharanayak: "rathu saha kalu pata cricket jersey
 <div class="row" style="justify-content:space-between"><b id="etitle"></b><select id="epiece" aria-label="Piece eka" style="width:auto"></select><select id="gsize" aria-label="Grid kotu size" style="width:auto"><option value="0">▦ Grid na</option><option value="1">▦ 1 cm</option><option value="2">▦ 2 cm</option><option value="5">▦ 5 cm</option><option value="10">▦ 10 cm</option></select><button id="lyrbtn" type="button" class="off">☰ Layers</button><button id="toolbtn" type="button" class="off">🛠 Tools</button><button id="done" type="button">Hari / Close</button></div>
 <small>Angilla eken adinna. Angili dekakin loku/podi karanna, karakawanna.</small>
 <div id="mid"><div id="stage"><canvas id="ec"></canvas></div>
-<aside id="layers" aria-label="Layers"><b>Layers</b><div class="ladd"><button type="button" id="lphoto" title="Photo layer" aria-label="Photo layer">+📷</button><button type="button" id="lcolor" title="Pata layer" aria-label="Pata layer">+🎨</button><button type="button" id="ltext" class="off" title="Akuru layer" aria-label="Akuru layer">+T</button></div><div id="llist"></div><small>Nama allan uda/palleha adinna. Photo eka eha meha karanna canvas eke adinna.</small></aside></div>
+<aside id="layers" aria-label="Layers"><b>Layers</b><div class="ladd"><button type="button" id="lphoto" title="Photo layer" aria-label="Photo layer">+📷</button><button type="button" id="lcolor" title="Pata layer" aria-label="Pata layer">+🎨</button><button type="button" id="ltext" class="off" title="Akuru layer" aria-label="Akuru layer">+T</button></div><div id="llist"></div><small>Layer eka allan uda/palleha adinna (phone eke ⠿ allanna). Photo eka eha meha karanna canvas eke adinna.</small></aside></div>
 <div id="ctrls">
 <div id="tools" class="card" hidden>
 <div class="row"><button type="button" data-tool="move">✥ Move</button><button type="button" data-tool="brush">🖌 Brush</button><button type="button" data-tool="eraser">⌫ Eraser</button><button type="button" data-tool="pick">💧 Pata ganna</button><button type="button" class="off" id="undoE">↶ Undo</button><button type="button" class="off" id="redoE">↷ Redo</button></div>
@@ -958,20 +960,47 @@ function swatch(value,label,set){
 function thumb(img){const c=el('canvas',{width:52,height:52}),k=Math.min(52/img.width,52/img.height);c.getContext('2d').drawImage(img,(52-img.width*k)/2,(52-img.height*k)/2,img.width*k,img.height*k);return c}
 const btn=(text,title,f)=>el('button',{type:'button',className:'off',textContent:text,title,ariaLabel:title,onclick:f});
 function moveLayer(l,to){const a=layers[cur[0]],i=a.indexOf(l);to=clamp(to,0,a.length-1);if(i<0||i===to)return;keep();a.splice(i,1);a.splice(to,0,l);later()}
-function dragRow(handle,row,l){
- handle.onpointerdown=e=>{e.preventDefault();try{handle.setPointerCapture(e.pointerId)}catch(x){}
-  const y0=e.clientY;let moved=false,over=null;
-  const mark=r=>{over?.classList.remove('over');over=r;over?.classList.add('over')};
-  handle.onpointermove=ev=>{if(Math.abs(ev.clientY-y0)>8)moved=true;if(moved)mark([...$('llist').querySelectorAll('.lr[data-i]')].find(r=>{const b=r.getBoundingClientRect();return ev.clientY>=b.top&&ev.clientY<=b.bottom}))};
-  handle.onpointerup=handle.onpointercancel=ev=>{
-   handle.onpointermove=handle.onpointerup=handle.onpointercancel=null;const to=over?.dataset.i;mark(null);
-   if(ev.type==='pointercancel')return;
-   if(moved){if(to!==undefined)moveLayer(l,+to)}else if(l.k!=='trim'&&l.k!=='paint'){setTool('move');sel=l;syncSel();later()}
+let dragging=false;
+/* whole card drags: mouse and the ⠿ handle at once, a finger elsewhere after a short hold (so the list can still scroll) */
+function dragRow(row,l){
+ const handle=row.querySelector('.lh');
+ row.oncontextmenu=e=>e.preventDefault();
+ row.addEventListener('touchmove',e=>{if(row.classList.contains('drag'))e.preventDefault()},{passive:false});
+ row.onpointerdown=e=>{
+  if(dragging||e.button>0||e.target.closest('button,input'))return;
+  const now=e.pointerType==='mouse'||e.target===handle,box=$('layers'),y0=e.clientY,s0=box.scrollTop;
+  let armed=now,moved=false,rows,rects,from,to,timer;
+  if(now){e.preventDefault();try{row.setPointerCapture(e.pointerId)}catch(x){}}
+  const lift=()=>{armed=true;row.classList.add('drag')};
+  if(!now)timer=setTimeout(lift,250);
+  const move=ev=>{
+   if(ev.pointerId!==e.pointerId)return;
+   if(!moved){
+    if(Math.abs(ev.clientY-y0)<6)return;
+    if(!armed)return end({type:'pointercancel',pointerId:e.pointerId});
+    moved=dragging=true;row.classList.add('drag');
+    rows=[...$('llist').querySelectorAll('.lr[data-i]')];from=to=rows.indexOf(row);
+    rects=rows.map(r=>({top:r.offsetTop,h:r.offsetHeight}));
+   }
+   const b=box.getBoundingClientRect();
+   if(ev.clientY<b.top+30)box.scrollTop-=10;else if(ev.clientY>b.bottom-30)box.scrollTop+=10;
+   const dy=ev.clientY-y0+box.scrollTop-s0,mid=rects[from].top+rects[from].h/2+dy,step=rects[from].h+5;
+   to=rects.filter((r,i)=>i!==from&&r.top+r.h/2<mid).length;
+   rows.forEach((r,i)=>r.style.transform=i===from?`translateY(${dy}px)`:i>from&&i<=to?`translateY(${-step}px)`:i<from&&i>=to?`translateY(${step}px)`:'');
   };
+  const end=ev=>{
+   if(ev.pointerId!==e.pointerId)return;
+   clearTimeout(timer);removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);
+   row.classList.remove('drag');rows?.forEach(r=>r.style.transform='');dragging=false;
+   if(ev.type==='pointercancel')return;
+   if(moved){if(to!==from)moveLayer(l,+rows[to].dataset.i)}
+   else if(l.k!=='trim'&&l.k!=='paint'){setTool('move');sel=l;syncSel();later()}
+  };
+  addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end);
  };
 }
 function panel(){
- if(!cur||$('layers').hidden)return;
+ if(!cur||$('layers').hidden||dragging)return;
  const id=cur[0],a=ensure(id),o=style[id]||{},pat=o.pat===undefined?imgs.pat:o.pat;
  const sig=JSON.stringify([id,a.map(l=>[idOf(l),!!l.hide,l===sel,l.color,l.text,l.img?idOf(l.img):imgs[l.k]?idOf(imgs[l.k]):0]),o.base||$('base').value,o.trim||$('trim').value,pat?idOf(pat):0,$('tcol').value,$('pname').value,$('pnum').value]);
  if(sig===lsig||(document.activeElement?.type==='color'&&$('llist').contains(document.activeElement)))return;
@@ -992,8 +1021,8 @@ function panel(){
    btn('▲','Udata',()=>moveLayer(l,i+1)),btn('▼','Yatata',()=>moveLayer(l,i-1)),
    btn(l.hide?'🚫':'👁','Hanganna / pennanna',()=>{keep();l.hide=!l.hide;if(sel===l)sel=null;later()}));
   if(l.k!=='trim')acts.append(btn('🗑','Ain karanna',()=>{keep();a.splice(a.indexOf(l),1);if(l.k==='paint')paintOps[id]=[];if(sel===l)sel=null;later()}));
-  row.append(el('div',{className:'lt'},icon,name),acts);
-  dragRow(name,row,l);
+  row.append(el('div',{className:'lt'},el('span',{className:'lh',textContent:'⠿',title:'Allan adinna'}),icon,name),acts);
+  dragRow(row,l);
   return row;
  }).filter(Boolean).reverse();
  if(pat)rows.push(el('div',{className:'lr'},el('div',{className:'lt'},thumb(pat),el('span',{className:'ln',textContent:'Background photo'})),el('div',{className:'la'},btn('🗑','Background photo ain karanna',()=>{keep();own().pat=null;later()}))));
